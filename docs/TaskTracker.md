@@ -51,7 +51,7 @@
 | Task | Description                                                                                          | Status    |
 | ---- | ---------------------------------------------------------------------------------------------------- | --------- |
 | 3.1  | Scaffold FastAPI project — install dependencies, set up folder structure                             | [x] Done |
-| 3.2  | Define and share /process endpoint contract (Pydantic models + JSON doc to team) by EOD Day 1        | [ ] To do |
+| 3.2  | Define and share /process endpoint contract (Pydantic models + JSON doc to team) by EOD Day 1        | [x] Done |
 | 3.3  | CSV ingestion pipeline — handle encoding, missing values, malformed headers                          | [ ] To do |
 | 3.4  | Protected attribute auto-detection — column name heuristics with confidence scores                   | [ ] To do |
 | 3.5  | Fairlearn metrics — demographic parity difference, equalized odds difference, disparate impact ratio | [ ] To do |
