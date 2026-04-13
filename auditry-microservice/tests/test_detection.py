@@ -2,14 +2,29 @@ from services.detect import clean_csv
 
 
 def test_sample_csv():
-    with open("../data/sample.csv", "rb") as f:
-        df, warnings, detections = clean_csv(f.read())
+    csv_data = b"""
+    Age , Income , Gender
+    25,50000,Male
+    ,60000,Female
+    30,,Male
+    """
 
+    df, warnings, detections = clean_csv(csv_data)
+
+    # Basic checks
     assert df is not None
     assert isinstance(warnings, list)
     assert isinstance(detections, list)
 
-from services.detect import clean_csv
+    # Data cleaned (no missing values)
+    assert df.isnull().sum().sum() == 0
+
+    # Headers normalized
+    assert "age" in df.columns
+    assert "income" in df.columns
+
+    # Detection works
+    assert any(d["attribute"] == "age" for d in detections)
 
 
 def test_protected_attribute_detection():
