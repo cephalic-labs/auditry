@@ -7,6 +7,48 @@ from typing import Tuple, List
 
 import pandas as pd
 
+from typing import List, Dict
+
+
+PROTECTED_KEYWORDS = {
+    'gender': ['gender', 'sex', 'male', 'female'],
+    'race': ['race', 'ethnicity', 'ethnic', 'nationality'],
+    'age': ['age', 'dob', 'birth_year', 'birth_date'],
+    'disability': ['disability', 'disabled', 'handicap'],
+    'name': ['name', 'first_name', 'last_name', 'full_name'],
+}
+
+
+def detect_protected_attributes(df: pd.DataFrame) -> List[Dict]:
+    detections = []
+
+    for col in df.columns:
+        col_lower = col.lower()
+        best_match = None
+
+        for attribute, keywords in PROTECTED_KEYWORDS.items():
+            for keyword in keywords:
+
+                if col_lower == keyword:
+                    score = 1.0
+                elif keyword in col_lower:
+                    score = 0.7
+                else:
+                    continue
+
+                if not best_match or score > best_match["confidence"]:
+                   best_match = {
+                             "column": col,
+                             "attribute": attribute,
+                             "confidence": score,
+                             "requires_confirmation": score < 0.8
+                             }
+
+        if best_match:
+            detections.append(best_match)
+
+    return detections
+
 
 def load_csv_with_fallback(file: bytes) -> Tuple[pd.DataFrame, List[str]]:
     """
@@ -142,4 +184,6 @@ def clean_csv(file: bytes) -> Tuple[pd.DataFrame, List[str]]:
     df, warnings = detect_and_coerce_mixed_types(df)
     all_warnings.extend(warnings)
 
-    return df, all_warnings
+    detections = detect_protected_attributes(df)
+
+    return df, all_warnings , detections
