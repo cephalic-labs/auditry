@@ -1,6 +1,96 @@
 import pandas as pd
-import numpy as np
 from typing import Tuple, Dict, Any
+
+def resampling_correction(
+    df: pd.DataFrame,
+    attribute: str,
+    outcome_column: str
+) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """
+    Oversample underrepresented subgroups in the positive outcome class.
+
+    Returns:
+        corrected_df
+        diff_summary
+    """
+
+    # Copy to avoid mutation
+    df = df.copy()
+
+    # ----------------------------
+    # Step 1: Filter positive class
+    # ----------------------------
+    positive_df = df[df[outcome_column] == 1]
+
+    if positive_df.empty:
+        raise ValueError("No positive outcome rows found for resampling.")
+
+    # ----------------------------
+    # Step 2: Count per subgroup
+    # ----------------------------
+    subgroup_counts = positive_df[attribute].value_counts().to_dict()
+
+    if len(subgroup_counts) < 2:
+        raise ValueError("Resampling requires at least 2 subgroups.")
+
+    # ----------------------------
+    # Step 3: Target count (max)
+    # ----------------------------
+    target_count = max(subgroup_counts.values())
+
+    synthetic_rows = []
+
+    final_counts = {}
+
+    # ----------------------------
+    # Step 4: Oversample
+    # ----------------------------
+    for group, count in subgroup_counts.items():
+
+        group_df = positive_df[positive_df[attribute] == group]
+
+        if count < target_count:
+            needed = target_count - count
+
+            sampled = group_df.sample(
+                n=needed,
+                replace=True,
+                random_state=42
+            )
+
+            synthetic_rows.append(sampled)
+
+            final_counts[group] = target_count
+        else:
+            final_counts[group] = count
+
+    # ----------------------------
+    # Step 5: Combine data
+    # ----------------------------
+    if synthetic_rows:
+        synthetic_df = pd.concat(synthetic_rows, ignore_index=True)
+        corrected_df = pd.concat([df, synthetic_df], ignore_index=True)
+    else:
+        corrected_df = df.copy()
+
+    # ----------------------------
+    # Step 6: Diff summary
+    # ----------------------------
+    total_added = sum(final_counts[g] - subgroup_counts[g] for g in subgroup_counts)
+
+    diff_summary = {
+        "method": "resampling",
+        "attribute": attribute,
+        "description": f"Oversampled underrepresented groups in positive class for '{attribute}'",
+        "rows_affected": int(total_added),
+        "details": {
+            "original_counts": subgroup_counts,
+            "final_counts": final_counts,
+            "synthetic_rows_added": int(total_added)
+        }
+    }
+
+    return corrected_df, diff_summary
 
 
 # =========================
