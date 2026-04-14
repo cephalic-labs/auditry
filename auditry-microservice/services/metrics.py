@@ -82,6 +82,50 @@ def _demographic_parity_difference(
     return float(mf.difference())
 
 
+def demographic_parity_difference(
+    df: pd.DataFrame,
+    attribute: str,
+    outcome_column: str
+) -> Dict[str, Any]:
+    """
+    Compute demographic parity difference for a single protected attribute.
+
+    Raises ValueError if the attribute contains fewer than two groups.
+    Returns an insufficient-data flag when any group is below MIN_GROUP_SIZE.
+    """
+    if attribute not in df.columns:
+        raise ValueError(f"Attribute column '{attribute}' not found in dataframe")
+
+    if outcome_column not in df.columns:
+        raise ValueError(f"Outcome column '{outcome_column}' not found in dataframe")
+
+    if df[attribute].nunique(dropna=False) < 2:
+        raise ValueError("Demographic parity requires at least two groups")
+
+    if not _has_sufficient_data(df, attribute):
+        return {
+            "attribute": attribute,
+            "metric_name": "demographic_parity_difference",
+            "value": None,
+            "threshold": THRESHOLDS["demographic_parity_difference"],
+            "violated": None,
+            "insufficient_data": True,
+            "note": "insufficient_data",
+        }
+
+    dp = _demographic_parity_difference(df, attribute, outcome_column)
+
+    return {
+        "attribute": attribute,
+        "metric_name": "demographic_parity_difference",
+        "value": dp,
+        "threshold": THRESHOLDS["demographic_parity_difference"],
+        "violated": _check_violation("demographic_parity_difference", dp),
+        "insufficient_data": False,
+        "note": None,
+    }
+
+
 def _equalized_odds_difference(
     df: pd.DataFrame,
     attribute: str,

@@ -1,39 +1,67 @@
 import pandas as pd
-from services.metrics import compute_metrics
+import pytest
+
+from services.metrics import demographic_parity_difference
 
 
-def test_metrics_basic():
-    df = pd.DataFrame({
-        "gender": ["M"] * 40 + ["F"] * 40,
-        "outcome": [1] * 30 + [0] * 10 + [0] * 30 + [1] * 10
-    })
-
-    results = compute_metrics(df, ["gender"], "outcome")
-
-    assert isinstance(results, list)
-    assert len(results) == 3  # 3 metrics
-
-
-def test_insufficient_data():
-    df = pd.DataFrame({
-        "gender": ["M"] * 10 + ["F"] * 10,
-        "outcome": [1, 0] * 10
-    })
-
-    results = compute_metrics(df, ["gender"], "outcome")
-
-    assert results[0]["note"] == "insufficient_data"
-
-
-def test_disparate_impact_range():
+def test_dp_range():
     df = pd.DataFrame({
         "gender": ["M"] * 50 + ["F"] * 50,
-        "outcome": [1] * 40 + [0] * 10 + [1] * 20 + [0] * 30
+        "outcome": [1] * 25 + [0] * 25 + [1] * 25 + [0] * 25,
     })
 
-    results = compute_metrics(df, ["gender"], "outcome")
+    result = demographic_parity_difference(df, "gender", "outcome")
 
-    di = [r for r in results if r["metric_name"] == "disparate_impact_ratio"][0]
+    assert -1 <= result["value"] <= 1
 
-    assert di["value"] is not None
-    assert di["value"] >= 0
+
+def test_biased_dataset_detected():
+    df = pd.DataFrame({
+        "gender": ["M"] * 100 + ["F"] * 100,
+        "outcome": (
+            [1] * 80 + [0] * 20 +
+            [1] * 20 + [0] * 80
+        ),
+    })
+
+    result = demographic_parity_difference(df, "gender", "outcome")
+
+    assert result["violated"] is True
+    assert result["value"] > 0.1
+
+
+def test_balanced_dataset_passes():
+    df = pd.DataFrame({
+        "gender": ["M"] * 100 + ["F"] * 100,
+        "outcome": (
+            [1] * 50 + [0] * 50 +
+            [1] * 50 + [0] * 50
+        ),
+    })
+
+    result = demographic_parity_difference(df, "gender", "outcome")
+
+    assert result["violated"] is False
+    assert result["value"] <= 0.1
+
+
+def test_single_group_error():
+    df = pd.DataFrame({
+        "gender": ["M"] * 100,
+        "outcome": [1] * 100,
+    })
+
+    with pytest.raises(ValueError):
+        demographic_parity_difference(df, "gender", "outcome")
+
+
+def test_insufficient_data_flag():
+    df = pd.DataFrame({
+        "gender": ["M"] * 50 + ["F"] * 10,
+        "outcome": [1] * 60,
+    })
+
+    result = demographic_parity_difference(df, "gender", "outcome")
+
+    assert result["insufficient_data"] is True
+    assert result["value"] is None
