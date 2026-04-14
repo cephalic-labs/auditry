@@ -72,7 +72,7 @@
 | ---- | ---------------------------------------------------------------------------------------------------------- | --------- |
 | 4.1  | Research three anchor bias cases — COMPAS, Amazon hiring algorithm, Apple Card (write 2–3 paragraphs each) | [ ] To do |
 | 4.2  | Compile regulatory reference doc — EEOC, ECOA, Fair Housing Act, EU AI Act Art. 10 (for Member 1)          | [x] Done|
-| 4.3  | Write all UI copy — landing, Path A, Path B, report page, error states (labeled Google Doc for Member 2)   | [ ] To do |
+| 4.3  | Write all UI copy — landing, Path A, Path B, report page, error states (labeled Google Doc for Member 2)   | [*] In progress |
 | 4.4  | Draft demo script — opening, setup, Path A walkthrough, report, close (read aloud and time it)             | [ ] To do |
 | 4.5  | Presentation deck slides 1–4 — human cost, why tools fail, how Auditry works, live demo slide              | [ ] To do |
 | 4.6  | Presentation deck slides 5–8 — real findings screenshot, regulatory table, roadmap, team                   | [ ] To do |
