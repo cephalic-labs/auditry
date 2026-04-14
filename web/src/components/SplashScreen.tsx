@@ -9,7 +9,7 @@ export default function SplashScreen() {
 
   useEffect(() => {
     let speedFast = false;
-    
+
     // Check if this is a reload within the same tab session
     const hasSeen = sessionStorage.getItem("hasSeenSplash");
     if (hasSeen) {
@@ -23,7 +23,7 @@ export default function SplashScreen() {
 
     const timer = setTimeout(() => {
       setShow(false);
-    }, timeoutDur); 
+    }, timeoutDur);
 
     return () => clearTimeout(timer);
   }, []);
@@ -32,14 +32,14 @@ export default function SplashScreen() {
 
   const animationVars = isFast
     ? {
-        "--fade-in": "0.3s",
-        "--shine-dur": "1.25s",
-        "--shine-delay": "0.2s",
-        "--logo-out-delay": "1.1s",
-        "--logo-out-dur": "0.3s",
-        "--out-delay": "1.4s",
-        "--out-dur": "0.4s",
-      }
+      "--fade-in": "0.3s",
+      "--shine-dur": "1.25s",
+      "--shine-delay": "0.2s",
+      "--logo-out-delay": "1.1s",
+      "--logo-out-dur": "0.3s",
+      "--out-delay": "1.4s",
+      "--out-dur": "0.4s",
+    }
     : {};
 
   return (
