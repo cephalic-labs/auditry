@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import io
-from typing import Tuple, List
+from typing import Any, Dict, List, Tuple
 
 import pandas as pd
-
-from typing import List, Dict
 
 
 PROTECTED_KEYWORDS = {
@@ -37,12 +35,12 @@ def detect_protected_attributes(df: pd.DataFrame) -> List[Dict]:
                     continue
 
                 if not best_match or score > best_match["confidence"]:
-                   best_match = {
-                             "column": col,
-                             "attribute": attribute,
-                             "confidence": score,
-                             "requires_confirmation": score < 0.8
-                             }
+                    best_match = {
+                        "column": col,
+                        "attribute": attribute,
+                        "confidence": score,
+                        "requires_confirmation": score < 0.8
+                    }
 
         if best_match:
             detections.append(best_match)
@@ -153,7 +151,7 @@ def detect_and_coerce_mixed_types(df: pd.DataFrame) -> Tuple[pd.DataFrame, List[
     return df, warnings
 
 
-def clean_csv(file: bytes) -> Tuple[pd.DataFrame, List[str]]:
+def clean_csv(file: bytes) -> Tuple[pd.DataFrame, List[str], List[Dict[str, Any]]]:
     """
     Main CSV ingestion pipeline.
 
@@ -162,9 +160,13 @@ def clean_csv(file: bytes) -> Tuple[pd.DataFrame, List[str]]:
     2. Normalize headers
     3. Handle missing values
     4. Detect and coerce mixed types
+    5. Detect protected attributes
 
     Returns:
-        cleaned DataFrame + list of warnings
+        Tuple of:
+        - cleaned DataFrame
+        - list of warning strings
+        - list of protected attribute detection dicts
     """
     all_warnings: List[str] = []
 
@@ -186,4 +188,4 @@ def clean_csv(file: bytes) -> Tuple[pd.DataFrame, List[str]]:
 
     detections = detect_protected_attributes(df)
 
-    return df, all_warnings , detections
+    return df, all_warnings, detections
