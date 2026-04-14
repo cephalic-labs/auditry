@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 
 class ProcessRequest(BaseModel):
@@ -12,9 +12,10 @@ class ProcessRequest(BaseModel):
 class MetricResult(BaseModel):
     attribute: str
     metric_name: str
-    value: float
-    threshold: float
-    violated: bool
+    value: Optional[float] = None
+    threshold: Optional[float] = None
+    violated: Optional[bool] = None
+    note: Optional[str] = None
 
 
 class CorrectionResult(BaseModel):
