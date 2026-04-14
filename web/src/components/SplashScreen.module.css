@@ -10,7 +10,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  animation: fadeOutContainer var(--out-dur, 0.5s) ease-out var(--out-delay, 3.1s) forwards;
+  animation: fadeOutContainer var(--out-dur, 0.5s) ease-out var(--out-delay, 3.4s) forwards;
 }
 
 @keyframes fadeOutContainer {
@@ -36,7 +36,14 @@
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   position: relative;
   opacity: 0;
-  animation: fadeIn var(--fade-in, 0.8s) ease-out forwards;
+  animation: 
+    fadeIn var(--fade-in, 0.8s) ease-out forwards,
+    fadeOutLogo var(--logo-out-dur, 0.3s) ease-in forwards var(--logo-out-delay, 3.1s);
+}
+
+@keyframes fadeOutLogo {
+  0% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 
 @keyframes fadeIn {

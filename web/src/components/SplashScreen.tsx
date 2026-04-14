@@ -19,7 +19,7 @@ export default function SplashScreen() {
       sessionStorage.setItem("hasSeenSplash", "true");
     }
 
-    const timeoutDur = speedFast ? 1800 : 3600;
+    const timeoutDur = speedFast ? 1900 : 4000;
 
     const timer = setTimeout(() => {
       setShow(false);
@@ -35,8 +35,10 @@ export default function SplashScreen() {
         "--fade-in": "0.3s",
         "--shine-dur": "1.25s",
         "--shine-delay": "0.2s",
-        "--out-delay": "1.5s",
-        "--out-dur": "0.3s",
+        "--logo-out-delay": "1.1s",
+        "--logo-out-dur": "0.3s",
+        "--out-delay": "1.4s",
+        "--out-dur": "0.4s",
       }
     : {};
 
