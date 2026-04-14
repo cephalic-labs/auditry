@@ -28,11 +28,11 @@
 
 | Task | Description                                                                                              | Status    |
 | ---- | -------------------------------------------------------------------------------------------------------- | --------- |
-| 2.1  | Set up Tailwind CSS and shadcn/ui — install components, establish severity CSS variables                 | [ ] To do |
-| 2.2  | Build app shell — layout, navigation, routing, placeholder pages for all routes                          | [ ] To do |
-| 2.3  | Landing page — three persona entry points (HR, Loan Officer, Hospital Admin) with ?persona param routing | [ ] To do |
-| 2.4  | Path A step 1 — domain selector, model description textarea, protected attributes multi-select           | [ ] To do |
-| 2.5  | Path A step 2 — loading state with sequential status messages (5 stages)                                 | [ ] To do |
+| 2.1  | Set up Tailwind CSS and shadcn/ui — install components, establish severity CSS variables                 | [X] Done |
+| 2.2  | Build app shell — layout, navigation, routing, placeholder pages for all routes                          | [X] Done |
+| 2.3  | Landing page — three persona entry points (HR, Loan Officer, Hospital Admin) with ?persona param routing | [X] Done |
+| 2.4  | Path A step 1 — domain selector, model description textarea, protected attributes multi-select           | [X] Done |
+| 2.5  | Path A step 2 — loading state with sequential status messages (5 stages)                                 | [X] Done |
 | 2.6  | Path A step 3 — counterfactual pairs view (side-by-side cards, decision badges, bias rate metrics)       | [ ] To do |
 | 2.7  | Path A step 4 — audit report view (severity, regulatory flags, causal hypotheses, next steps)            | [ ] To do |
 | 2.8  | Path B step 1 — CSV drag-and-drop upload + column confirmation screen                                    | [ ] To do |

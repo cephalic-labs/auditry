@@ -1,0 +1,100 @@
+.container {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jura), sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  animation: fadeOutContainer var(--out-dur, 0.5s) ease-out var(--out-delay, 3.4s) forwards;
+}
+
+@keyframes fadeOutContainer {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.dialLogo {
+  font-size: 6rem;
+  font-weight: 400;
+  letter-spacing: 24px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #e8e8e8 0%, #909090 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  position: relative;
+  opacity: 0;
+  animation: 
+    fadeIn var(--fade-in, 0.8s) ease-out forwards,
+    fadeOutLogo var(--logo-out-dur, 0.3s) ease-in forwards var(--logo-out-delay, 3.1s);
+}
+
+@keyframes fadeOutLogo {
+  0% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.dialLogo::before {
+  content: "AUDITRY";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(105deg,
+      transparent 0%,
+      transparent 25%,
+      rgba(255, 255, 255, 0.0) 32%,
+      rgba(255, 255, 255, 0.2) 38%,
+      rgba(255, 255, 255, 0.8) 42%,
+      rgba(255, 255, 255, 0.95) 45%,
+      rgba(255, 255, 255, 0.8) 48%,
+      rgba(255, 255, 255, 0.2) 52%,
+      rgba(255, 255, 255, 0.0) 58%,
+      transparent 65%,
+      transparent 100%);
+  background-size: 200% 100%;
+  background-position: 120% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: metallicShine var(--shine-dur, 2.5s) ease-in-out var(--shine-delay, 2.0s) infinite;
+  pointer-events: none;
+}
+
+@keyframes metallicShine {
+  0% {
+    background-position: 120% 0;
+  }
+
+  40% {
+    background-position: -20% 0;
+  }
+
+  100% {
+    background-position: -20% 0;
+  }
+}

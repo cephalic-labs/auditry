@@ -1,0 +1,107 @@
+.roundButtonContainer {
+    position: relative;
+    display: inline-block;
+    /* Use both to prevent any layout inheritance */
+    filter: none !important;
+    transform: translateZ(0); /* Force new layer */
+}
+
+.roundButton {
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle at 35% 35%, #5a5a5a, #1a1a1a);
+    border-radius: 50%;
+    border: 2px solid #6a6a6a;
+    box-shadow: 
+        0 5px 0 #080808,
+        0 8px 16px black,
+        inset 0 -3px 4px rgba(0,0,0,0.8),
+        inset 0 3px 3px rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.08s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    outline: none;
+}
+
+.roundButton:hover {
+    background: radial-gradient(circle at 35% 35%, #6a6a6a, #2a2a2a);
+}
+
+.roundButton:active {
+    transform: translateY(3px);
+    box-shadow: 
+        0 2px 0 #080808,
+        0 5px 10px black,
+        inset 0 -3px 4px rgba(0,0,0,0.8),
+        inset 0 3px 3px rgba(255,255,255,0.05);
+}
+
+.icon {
+    color: #ccc;
+    font-size: 1.8rem;
+    font-weight: 300;
+    text-shadow: 0 2px 3px black;
+    transition: transform 0.3s ease;
+    line-height: 1;
+    user-select: none;
+}
+
+.roundButton:hover .icon {
+    transform: rotate(180deg);
+    color: #e0e0e0;
+}
+
+.buttonTooltip {
+    position: absolute;
+    /* Move to bottom instead of top to avoid going out of the box */
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a1a;
+    color: #aaa;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    border: 1px solid #444;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    text-transform: uppercase;
+    box-shadow: 0 4px 8px black;
+    z-index: 100;
+}
+
+.roundButtonContainer:hover .buttonTooltip {
+    opacity: 1;
+}
+
+/* 
+   Since we have filter: none on the container, we MUST define the light mode 
+   colors here. next-themes adds the .light class to the html or body.
+*/
+:global(.light) .roundButton {
+    background: radial-gradient(circle at 35% 35%, #dddddd, #aaaaaa) !important;
+    border: 2px solid #999999 !important;
+    box-shadow: 
+        0 5px 0 #888888,
+        0 8px 16px rgba(0,0,0,0.15),
+        inset 0 -3px 4px rgba(0,0,0,0.1),
+        inset 0 3px 3px rgba(255,255,255,0.8) !important;
+}
+
+:global(.light) .icon {
+    color: #444444 !important;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5) !important;
+}
+
+:global(.light) .buttonTooltip {
+    background: #f0f0f0 !important;
+    color: #555555 !important;
+    border: 1px solid #cccccc !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
