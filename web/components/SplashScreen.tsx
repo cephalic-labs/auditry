@@ -4,12 +4,10 @@ import { useEffect, useState } from "react";
 import styles from "./SplashScreen.module.css";
 
 export default function SplashScreen() {
-  const [mounted, setMounted] = useState(false);
   const [show, setShow] = useState(true);
   const [isFast, setIsFast] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
     let speedFast = false;
     
     // Check if this is a reload within the same tab session
@@ -30,7 +28,7 @@ export default function SplashScreen() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!mounted || !show) return null;
+  if (!show) return null;
 
   const animationVars = isFast
     ? {
