@@ -1,6 +1,6 @@
 .container {
   background: #0a0a0a;
-  min-height: 100vh;
+  min-height: calc(100vh - 3.5rem);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Jura } from "next/font/google";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import Link from "next/link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +35,21 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${jura.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div className="container mx-auto flex h-14 max-w-screen-2xl items-center justify-between px-8">
+              <Link href="/" style={{ fontFamily: "var(--font-jura), sans-serif", letterSpacing: "2px" }} className="text-lg font-bold text-foreground">
+                AUDITRY
+              </Link>
+              <Link href="/report" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                View a report
+              </Link>
+            </div>
+          </header>
+          <div className="flex-1">
+            {children}
+          </div>
+        </TooltipProvider>
       </body>
     </html>
   );
