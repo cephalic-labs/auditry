@@ -3,6 +3,7 @@ from schemas.process import ProcessRequest, ProcessResponse
 
 import pandas as pd
 from services.correction import resampling_correction
+from services.metrics import compute_metrics
 
 router = APIRouter()
 
@@ -41,12 +42,22 @@ async def process_dataset(request: ProcessRequest):
             })
 
     # ----------------------------
-    # Step 3: Return response
+    # Step 3: Compute metrics
+    # ----------------------------
+    # Using the original df for metric calculation (before corrections)
+    metrics_results = compute_metrics(
+        df,
+        protected_attributes=request.protected_attributes,
+        outcome_column=request.outcome_column
+    )
+
+    # ----------------------------
+    # Step 4: Return response
     # ----------------------------
     return {
         "row_count": len(df),
         "protected_attributes": request.protected_attributes,
-        "metrics": [],  # will be filled in Task 3.5
+        "metrics": metrics_results,
         "corrections": corrections,
         "corrected_rows": corrected_df.to_dict(orient="records")
     }
