@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "@/app/landing.module.css";
 import React from 'react';
+import { ModeToggle } from "@/components/mode-toggle";
 
 const DOMAINS = [
   { id: "hiring", label: "Hiring", persona: "hr" },
@@ -47,13 +48,16 @@ function AuditContent() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (parsed.description) setDescription(parsed.description);
         if (parsed.attributes) setAttributes(parsed.attributes);
         // Only load domain from session if we didn't just arrive via a persona link
         if (!isDomainOverridden && parsed.domain) {
           newDomain = parsed.domain;
         }
-      } catch (e) {}
+      } catch {
+        // Ignore json parse error
+      }
     }
     
     setDomain(newDomain);
@@ -88,6 +92,7 @@ function AuditContent() {
       
       <div className={styles.dialInterface}>
         <div className={styles.drumPanel} style={{ 
+            position: 'relative',
             margin: "0 auto",
             padding: "3.5rem 4rem",
             justifyContent: "flex-start",
@@ -96,9 +101,12 @@ function AuditContent() {
             display: "flex",
             flexDirection: "column"
         }}>
+          <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
+            <ModeToggle />
+          </div>
           <div className={styles.dialHeader}>
             <button 
-                onClick={() => router.back()}
+                onClick={() => router.push('/')}
                 style={{
                   background: "transparent",
                   border: "none",

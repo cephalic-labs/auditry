@@ -14,6 +14,7 @@ export default function SplashScreen() {
     const hasSeen = sessionStorage.getItem("hasSeenSplash");
     if (hasSeen) {
       speedFast = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsFast(true);
     } else {
       sessionStorage.setItem("hasSeenSplash", "true");
@@ -43,7 +44,7 @@ export default function SplashScreen() {
     : {};
 
   return (
-    <div className={styles.container} style={animationVars as React.CSSProperties}>
+    <div className={`${styles.container} transition-[filter] duration-700 dark:invert-0 invert dark:hue-rotate-0 hue-rotate-180`} style={animationVars as React.CSSProperties}>
       <div className={styles.dialLogo}>AUDITRY</div>
     </div>
   );

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "./landing.module.css";
-import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
+
 
 const PERSONAS = [
   { 
@@ -38,7 +39,10 @@ export default function Home() {
       <ThreeCanvas />
       
       <div className={styles.dialInterface}>
-        <div className={styles.drumPanel} style={{ alignItems: 'center', justifyContent: 'center', gap: '3.5rem', padding: '4rem' }}>
+        <div className={styles.drumPanel} style={{ position: 'relative', alignItems: 'center', justifyContent: 'center', gap: '3.5rem', padding: '4rem' }}>
+            <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
+              <ModeToggle />
+            </div>
             <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: "1.2rem", marginBottom: "1rem" }}>
                 <h1 className={styles.dialLogo} style={{ fontSize: "3.5rem", margin: 0 }}>AUDITRY</h1>
                 <h2 style={{ color: "#eee", fontSize: "2rem", fontWeight: 300, margin: 0 }}>Catch bias before it harms people.</h2>

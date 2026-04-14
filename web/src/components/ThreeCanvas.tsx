@@ -7,7 +7,8 @@ export default function ThreeCanvas() {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    const mountNode = mountRef.current;
+    if (!mountNode) return;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#0a0a0a');
@@ -22,7 +23,7 @@ export default function ThreeCanvas() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    mountRef.current.appendChild(renderer.domElement);
+    mountNode.appendChild(renderer.domElement);
 
     const ambient = new THREE.AmbientLight(0x404040, 0.18);
     scene.add(ambient);
@@ -224,8 +225,8 @@ export default function ThreeCanvas() {
         window.removeEventListener('resize', handleResize);
         cancelAnimationFrame(frameId);
         renderer.dispose();
-        if (mountRef.current) {
-            mountRef.current.innerHTML = "";
+        if (mountNode) {
+            mountNode.innerHTML = "";
         }
     };
   }, []);

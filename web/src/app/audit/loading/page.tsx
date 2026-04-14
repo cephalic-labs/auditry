@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "@/app/landing.module.css";
+import { ModeToggle } from "@/components/mode-toggle";
 
 const MESSAGES = [
   "Generating realistic candidate profiles...",
@@ -47,6 +48,7 @@ export default function LoadingPage() {
       
       <div className={styles.dialInterface}>
         <div className={styles.drumPanel} style={{ 
+            position: 'relative',
             maxWidth: "640px", 
             margin: "0 auto",
             padding: "5rem 4rem",
@@ -57,6 +59,9 @@ export default function LoadingPage() {
             gap: "3rem",
             textAlign: "center"
         }}>
+          <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
+            <ModeToggle />
+          </div>
           <h1 className={`${styles.dialLogo} ${styles.dialLogoShine}`} style={{ 
               fontSize: "2.5rem", 
               margin: 0,
