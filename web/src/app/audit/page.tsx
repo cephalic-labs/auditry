@@ -21,7 +21,7 @@ const ATTRIBUTES = [
   { id: "name", label: "Name Proxy" },
 ];
 
-export default function AuditPage() {
+function AuditContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const persona = searchParams.get("persona");
@@ -247,5 +247,13 @@ export default function AuditPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AuditPage() {
+  return (
+    <React.Suspense fallback={<div style={{ minHeight: "100vh", backgroundColor: "#0a0a0a" }} />}>
+      <AuditContent />
+    </React.Suspense>
   );
 }
