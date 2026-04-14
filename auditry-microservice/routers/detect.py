@@ -7,9 +7,10 @@ router = APIRouter()
 async def detect(file: UploadFile):
     content = await file.read()
 
-    df, warnings = clean_csv(content)
+    df, warnings, detections = clean_csv(content)
 
     return {
         "rows": df.to_dict(orient="records"),
-        "warnings": warnings
+        "warnings": warnings,
+        "detections": detections
     }
