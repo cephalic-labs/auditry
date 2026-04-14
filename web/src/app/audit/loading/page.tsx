@@ -57,7 +57,7 @@ export default function LoadingPage() {
             gap: "3rem",
             textAlign: "center"
         }}>
-          <h1 className={styles.dialLogo} style={{ 
+          <h1 className={`${styles.dialLogo} ${styles.dialLogoShine}`} style={{ 
               fontSize: "2.5rem", 
               margin: 0,
               opacity: 0.8

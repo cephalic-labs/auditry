@@ -21,8 +21,11 @@ const jura = Jura({
 });
 
 export const metadata: Metadata = {
-  title: "Auditry — Metallic Shine Intro",
-  description: "Auditry Metallic Shine Intro",
+  title: {
+    template: "Auditry — %s",
+    default: "Auditry", // Landing page
+  },
+  description: "Audit automated decisions for fairness in minutes — no code required.",
 };
 
 export default function RootLayout({
