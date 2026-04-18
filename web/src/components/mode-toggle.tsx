@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import styles from "./mode-toggle.module.css";
 
 export function ModeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
   // Avoid hydration mismatch
@@ -23,7 +23,8 @@ export function ModeToggle() {
     );
   }
 
-  const isDark = theme === "dark";
+  const currentTheme = resolvedTheme ?? theme;
+  const isDark = currentTheme === "dark";
 
   return (
     <div className={styles.roundButtonContainer}>

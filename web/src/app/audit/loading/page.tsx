@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "@/app/landing.module.css";
 import { ModeToggle } from "@/components/mode-toggle";
 
@@ -43,33 +42,21 @@ export default function LoadingPage() {
   }, [router]);
 
   return (
-    <div style={{ position: "relative" }}>
-      <ThreeCanvas />
-      
+    <div>
       <div className={styles.dialInterface}>
-        <div className={styles.drumPanel} style={{ 
-            position: 'relative',
-            maxWidth: "640px", 
-            margin: "0 auto",
-            padding: "5rem 4rem",
-            alignItems: "center",
-            justifyContent: "center",
-            display: "flex",
-            flexDirection: "column",
-            gap: "3rem",
-            textAlign: "center"
-        }}>
+        <div className={styles.drumPanel} style={{ maxWidth: "640px", margin: "0 auto", alignItems: "center", justifyContent: "center", textAlign: "center", gap: "2rem" }}>
           <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
             <ModeToggle />
           </div>
           <h1 className={`${styles.dialLogo} ${styles.dialLogoShine}`} style={{ 
               fontSize: "2.5rem", 
               margin: 0,
-              opacity: 0.8
+              opacity: 0.8,
+              animation: "fadeIn 0.8s ease-out forwards"
           }}>
             AUDITRY
           </h1>
-          
+
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
               <div style={{ 
                   height: "3px", 
@@ -96,7 +83,7 @@ export default function LoadingPage() {
                     letterSpacing: "2px", 
                     margin: 0,
                     textTransform: "uppercase",
-                    minHeight: "1.5em", // Prevent jumping
+                    minHeight: "1.5em",
                     transition: "opacity 0.3s ease"
                 }}>
                   {MESSAGES[currentMessageIndex]}
