@@ -30,10 +30,9 @@ export default function LoadingPage() {
     }, 1800); // Wait 1.8s per message to simulate the 8s LLM pipeline
 
     // Approximate total time 8-9 seconds, then route to the next step
-    const timeout = setTimeout(() => {
-       // Temporary redirect. During actual API integration, this will redirect to /report/[id]
-       router.push("/report/demo");
-    }, (MESSAGES.length * 1800) + 1000);
+     const timeout = setTimeout(() => {
+       router.push("/audit/pairs");
+     }, (MESSAGES.length * 1800) + 1000);
 
     return () => {
       clearInterval(interval);

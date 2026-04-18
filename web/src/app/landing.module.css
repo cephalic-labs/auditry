@@ -828,6 +828,223 @@
   min-height: 1.4rem;
 }
 
+.metricsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.metricCard {
+  border: 1px solid #2f2f2f;
+  background: rgb(10 10 10 / 72%);
+  padding: 1rem 1.1rem;
+  clip-path: polygon(0% 10%, 4% 0%, 96% 0%, 100% 10%, 100% 90%, 96% 100%, 4% 100%, 0% 90%);
+}
+
+.metricLabel {
+  margin: 0 0 0.6rem;
+  color: #9f9f9f;
+  font-size: 0.66rem;
+  letter-spacing: 0.13rem;
+  text-transform: uppercase;
+}
+
+.metricValue {
+  margin: 0;
+  color: #e6e6e6;
+  font-size: 1.4rem;
+  letter-spacing: 0.08rem;
+}
+
+.metricCritical {
+  border-color: rgb(201 59 59 / 65%);
+  box-shadow: inset 0 0 0 1px rgb(201 59 59 / 20%);
+}
+
+.metricMonitor {
+  border-color: rgb(215 160 57 / 62%);
+  box-shadow: inset 0 0 0 1px rgb(215 160 57 / 18%);
+}
+
+.metricPass {
+  border-color: rgb(68 164 93 / 58%);
+  box-shadow: inset 0 0 0 1px rgb(68 164 93 / 18%);
+}
+
+.pairsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pairCard {
+  border: 1px solid #2b2b2b;
+  background: rgb(12 12 12 / 72%);
+  clip-path: polygon(0% 6%, 3% 0%, 97% 0%, 100% 6%, 100% 94%, 97% 100%, 3% 100%, 0% 94%);
+  padding: 1rem;
+  position: relative;
+}
+
+.pairCardChanged {
+  border-color: rgb(201 59 59 / 70%);
+}
+
+.pairBannerChanged {
+  width: fit-content;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(201 59 59 / 55%);
+  background: rgb(95 20 20 / 30%);
+  color: #f2c8c8;
+  font-size: 0.62rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.pairBadgeConsistent {
+  width: fit-content;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(68 164 93 / 48%);
+  background: rgb(28 76 39 / 24%);
+  color: #c9efcf;
+  font-size: 0.62rem;
+  letter-spacing: 0.11rem;
+  text-transform: uppercase;
+}
+
+.pairCardHeader {
+  margin-bottom: 0.8rem;
+}
+
+.pairFlippedLabel {
+  margin: 0;
+  color: #b6b6b6;
+  font-size: 0.68rem;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+}
+
+.pairColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.pairCandidateBlock {
+  border: 1px solid #323232;
+  background: rgb(9 9 9 / 68%);
+  padding: 0.9rem;
+  clip-path: polygon(0% 8%, 3% 0%, 97% 0%, 100% 8%, 100% 92%, 97% 100%, 3% 100%, 0% 92%);
+}
+
+.pairCandidateTitle {
+  margin: 0 0 0.65rem;
+  color: #e2e2e2;
+  font-size: 0.84rem;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.pairFactList {
+  margin: 0;
+  padding-left: 1rem;
+  color: #ababab;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  letter-spacing: 0.03rem;
+  min-height: 124px;
+}
+
+.pairDecisionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.pairDecisionAccept,
+.pairDecisionReject {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.11rem;
+  text-transform: uppercase;
+  border: 1px solid #444;
+}
+
+.pairDecisionAccept {
+  color: #cef7d8;
+  border-color: rgb(68 164 93 / 52%);
+  background: rgb(22 73 36 / 28%);
+}
+
+.pairDecisionReject {
+  color: #f5cece;
+  border-color: rgb(201 59 59 / 50%);
+  background: rgb(90 22 22 / 25%);
+}
+
+.pairConfidence {
+  color: #8e8e8e;
+  font-size: 0.64rem;
+  letter-spacing: 0.09rem;
+  text-transform: uppercase;
+}
+
+:global(.light) .metricCard,
+:global(.light) .pairCard,
+:global(.light) .pairCandidateBlock {
+  background: rgb(232 232 232 / 88%);
+  border-color: #a8a8a8;
+}
+
+:global(.light) .metricLabel,
+:global(.light) .pairFlippedLabel,
+:global(.light) .pairConfidence,
+:global(.light) .pairFactList {
+  color: #555;
+}
+
+:global(.light) .metricValue,
+:global(.light) .pairCandidateTitle {
+  color: #1f1f1f;
+}
+
+:global(.light) .metricCritical,
+:global(.light) .pairCardChanged {
+  border-color: rgb(166 62 62 / 72%);
+}
+
+:global(.light) .metricMonitor {
+  border-color: rgb(182 141 59 / 70%);
+}
+
+:global(.light) .metricPass {
+  border-color: rgb(66 141 84 / 70%);
+}
+
+:global(.light) .pairBannerChanged {
+  color: #7a2020;
+  background: rgb(186 93 93 / 15%);
+  border-color: rgb(166 62 62 / 45%);
+}
+
+:global(.light) .pairBadgeConsistent {
+  color: #1f5f2f;
+  background: rgb(89 164 106 / 16%);
+  border-color: rgb(66 141 84 / 45%);
+}
+
+:global(.light) .pairDecisionAccept {
+  color: #1d5c2d;
+}
+
+:global(.light) .pairDecisionReject {
+  color: #6b1f1f;
+}
+
 @media (max-width: 1120px) {
   .instrumentLayout {
     grid-template-columns: 1fr;
@@ -889,6 +1106,18 @@
   .rollRow {
     grid-template-columns: 1fr;
     gap: 0.15rem;
+  }
+
+  .metricsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .pairColumns {
+    grid-template-columns: 1fr;
+  }
+
+  .pairFactList {
+    min-height: 0;
   }
 
   #my-section svg {

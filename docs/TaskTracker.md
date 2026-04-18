@@ -33,7 +33,7 @@
 | 2.3  | Landing page — three persona entry points (HR, Loan Officer, Hospital Admin) with ?persona param routing | [X] Done |
 | 2.4  | Path A step 1 — domain selector, model description textarea, protected attributes multi-select           | [X] Done |
 | 2.5  | Path A step 2 — loading state with sequential status messages (5 stages)                                 | [X] Done |
-| 2.6  | Path A step 3 — counterfactual pairs view (side-by-side cards, decision badges, bias rate metrics)       | [ ] To do |
+| 2.6  | Path A step 3 — counterfactual pairs view (side-by-side cards, decision badges, bias rate metrics)       | [X] Done |
 | 2.7  | Path A step 4 — audit report view (severity, regulatory flags, causal hypotheses, next steps)            | [ ] To do |
 | 2.8  | Path B step 1 — CSV drag-and-drop upload + column confirmation screen                                    | [ ] To do |
 | 2.9  | Path B step 2 — metrics view + corrected dataset download + diff summary                                 | [ ] To do |
