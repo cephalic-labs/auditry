@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "@/app/landing.module.css";
 import React from 'react';
 import { ModeToggle } from "@/components/mode-toggle";
@@ -87,39 +86,16 @@ function AuditContent() {
   };
 
   return (
-    <div style={{ position: "relative" }}>
-      <ThreeCanvas />
-      
+    <div>
       <div className={styles.dialInterface}>
-        <div className={styles.drumPanel} style={{ 
-            position: 'relative',
-            margin: "0 auto",
-            padding: "3.5rem 4rem",
-            justifyContent: "flex-start",
-            maxHeight: "calc(100vh - 4rem)",
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column"
-        }}>
+        <div className={styles.drumPanel} style={{ overflowY: "auto" }}>
           <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
             <ModeToggle />
           </div>
           <div className={styles.dialHeader}>
-            <button 
-                onClick={() => router.push('/')}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#888",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "0.5rem",
-                  transition: "color 0.2s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.color = "#eee"}
-                onMouseLeave={(e) => e.currentTarget.style.color = "#888"}
+            <button
+                onClick={() => router.push("/")}
+                className={styles.backFacet}
                 title="Go back"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -131,33 +107,20 @@ function AuditContent() {
             <div className={styles.dialModel}>PATH A : INPUT</div>
           </div>
 
-          <h2 style={{ color: "#eee", fontSize: "1.8rem", fontWeight: 300, marginBottom: "2.5rem", marginTop: 0 }}>
+          <h2 style={{ color: "#eee", fontSize: "1.8rem", marginBottom: "2rem", marginTop: 0 }}>
             Describe your decision system
           </h2>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: "4rem", flex: 1 }}>
-            {/* Left Column */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem" }}>
-              {/* Domain Selector */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>Domain</label>
-                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+          <div className={styles.auditGrid}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <label style={{ color: "#9a9a9a", fontSize: "0.75rem", letterSpacing: "0.14rem", textTransform: "uppercase" }}>Domain</label>
+                <div className={styles.domainRow}>
                   {DOMAINS.map(d => (
                     <button
                       key={d.id}
                       onClick={() => setDomain(d.id)}
-                      style={{
-                        background: domain === d.id ? "linear-gradient(145deg, #3a3a3a, #222)" : "rgba(0,0,0,0.4)",
-                        border: `1px solid ${domain === d.id ? '#555' : '#2a2a2a'}`,
-                        borderRadius: "8px",
-                        padding: "0.8rem 1.5rem",
-                        color: domain === d.id ? "#fff" : "#777",
-                        cursor: "pointer",
-                        boxShadow: domain === d.id ? "0 4px 10px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1)" : "none",
-                        transition: "all 0.2s",
-                        fontFamily: "var(--font-jura), sans-serif",
-                        letterSpacing: "1px"
-                      }}
+                      className={domain === d.id ? styles.facetButton : styles.facetButtonInverse}
                     >
                       {d.label}
                     </button>
@@ -165,45 +128,18 @@ function AuditContent() {
                 </div>
               </div>
 
-              {/* Protected Attributes */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <label style={{ color: "#9a9a9a", fontSize: "0.75rem", letterSpacing: "0.14rem", textTransform: "uppercase" }}>
                   Select attributes to test for bias
                 </label>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "1rem" }}>
+                <div className={styles.attrGrid}>
                   {ATTRIBUTES.map(attr => (
-                    <label 
+                    <label
                       key={attr.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                        padding: "1rem",
-                        background: attributes.includes(attr.id) ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.3)",
-                        border: `1px solid ${attributes.includes(attr.id) ? '#4a4a4a' : '#2a2a2a'}`,
-                        borderRadius: "8px",
-                        cursor: "pointer",
-                        color: attributes.includes(attr.id) ? "#ddd" : "#777",
-                        transition: "all 0.2s",
-                        boxShadow: attributes.includes(attr.id) ? "inset 0 1px 3px rgba(0,0,0,0.5)" : "none",
-                      }}
+                      className={`${styles.attrOption} ${attributes.includes(attr.id) ? styles.attrOptionActive : ""}`}
                     >
-                      <div style={{
-                        width: "20px",
-                        height: "20px",
-                        borderRadius: "4px",
-                        border: `1px solid ${attributes.includes(attr.id) ? '#888' : '#444'}`,
-                        background: attributes.includes(attr.id) ? '#444' : 'transparent',
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0
-                      }}>
-                        {attributes.includes(attr.id) && (
-                          <div style={{ width: "10px", height: "10px", background: "#fff", borderRadius: "2px" }} />
-                        )}
-                      </div>
-                      <span style={{ fontSize: "0.95rem", letterSpacing: "1px" }}>{attr.label}</span>
+                      <span className={styles.polygonCheckbox}></span>
+                      <span style={{ fontSize: "0.88rem", letterSpacing: "0.08rem" }}>{attr.label}</span>
                       <input
                         type="checkbox"
                         checked={attributes.includes(attr.id)}
@@ -216,37 +152,26 @@ function AuditContent() {
               </div>
             </div>
 
-            {/* Right Column */}
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem", height: "100%" }}>
-              <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>System Description</label>
+              <label style={{ color: "#9a9a9a", fontSize: "0.75rem", letterSpacing: "0.14rem", textTransform: "uppercase" }}>System Description</label>
               <textarea
-                className={styles.tickerTape}
+                className={styles.textareaFacet}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Example: Our system screens job applicants based on years of experience, education level, and past company performance ratings. It tends to favour candidates from top-tier universities and those with consistent career growth."
-                style={{
-                  color: "#eee",
-                  fontFamily: "var(--font-jura), sans-serif",
-                  fontSize: "1rem",
-                  flex: 1, // Let it fill the height of the column
-                  resize: "vertical",
-                  width: "100%",
-                }}
+                style={{ flex: 1 }}
               />
             </div>
-            
           </div>
 
           <div className={styles.instrumentFooter} style={{ justifyContent: "flex-end", marginTop: "3rem" }}>
-            <button 
+            <button
                 className={styles.drumLever} 
                 onClick={handleRunAudit}
                 disabled={!description || attributes.length === 0}
                 style={{ 
-                  opacity: (!description || attributes.length === 0) ? 0.5 : 1,
-                  cursor: (!description || attributes.length === 0) ? "not-allowed" : "pointer",
-                  padding: "1.2rem 3rem", 
-                  fontSize: "1rem" 
+                  padding: "1rem 2.6rem",
+                  fontSize: "0.8rem"
                 }}
             >
                 RUN AUDIT

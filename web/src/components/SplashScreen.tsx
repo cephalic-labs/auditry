@@ -44,7 +44,7 @@ export default function SplashScreen() {
     : {};
 
   return (
-    <div className={`${styles.container} transition-[filter] duration-700 dark:invert-0 invert dark:hue-rotate-0 hue-rotate-180`} style={animationVars as React.CSSProperties}>
+    <div className={styles.container} style={animationVars as React.CSSProperties}>
       <div className={styles.dialLogo}>AUDITRY</div>
     </div>
   );

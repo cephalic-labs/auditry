@@ -2,7 +2,6 @@
 
 import { use } from "react";
 import { useRouter } from "next/navigation";
-import ThreeCanvas from "@/components/ThreeCanvas";
 import styles from "@/app/landing.module.css";
 import { ModeToggle } from "@/components/mode-toggle";
 import React from "react";
@@ -17,40 +16,17 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
   const severity = isDemo ? "CRIT" : "PASS";
   
   return (
-    <div style={{ position: "relative" }}>
-      <ThreeCanvas />
-      
+    <div>
       <div className={styles.dialInterface}>
-        <div className={styles.drumPanel} style={{ 
-            position: 'relative',
-            margin: "0 auto",
-            padding: "3.5rem 4rem",
-            justifyContent: "flex-start",
-            maxHeight: "calc(100vh - 4rem)",
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column"
-        }}>
+        <div className={styles.drumPanel} style={{ margin: "0 auto", justifyContent: "flex-start", maxHeight: "calc(100vh - 4rem)", overflowY: "auto" }}>
           <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
             <ModeToggle />
           </div>
 
           <div className={styles.dialHeader}>
-            <button 
+            <button
                 onClick={() => router.push('/audit')}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#888",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "0.5rem",
-                  transition: "color 0.2s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.color = "#eee"}
-                onMouseLeave={(e) => e.currentTarget.style.color = "#888"}
+                className={styles.backFacet}
                 title="Go back"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -63,12 +39,11 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
           </div>
 
           <div style={{ marginTop: "2rem" }}>
-            <h2 style={{ color: "#eee", fontSize: "1.8rem", fontWeight: 300, marginBottom: "2rem" }}>
+            <h2 style={{ color: "#eee", fontSize: "1.8rem", marginBottom: "2rem" }}>
               Audit Results Summary
             </h2>
-            
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "4rem" }}>
-                {/* Left side: Stats */}
+
+            <div className={styles.reportGrid} style={{ gridTemplateColumns: "1fr 2fr", gap: "2rem" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
                     <div className={styles.gaugeCluster} style={{ justifyContent: "flex-start" }}>
                         <div className={styles.gauge}>
@@ -90,14 +65,13 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                     </div>
 
                     <div className={styles.anomalyNote}>
-                        <strong style={{color:"#ccc", letterSpacing:"2px"}}>∥ AUDIT SIGNATURE ∥</strong><br/>
+                      <strong style={{color:"#ccc", letterSpacing:"0.12rem"}}>∥ AUDIT SIGNATURE ∥</strong><br/>
                         Detection patterns suggest potential historical bias in selection criteria. 
                         Review suggested for protected groups.
                     </div>
                 </div>
 
-                {/* Right side: Samples */}
-                <div style={{ background: "rgba(0,0,0,0.2)", borderRadius: "10px", padding: "1.5rem", border: "1px solid #2a2a2a" }}>
+                  <div className={styles.monoTile} style={{ padding: "1rem" }}>
                     <div className={styles.drumRoll}>
                         <div className={styles.rollRow}>
                             <span>SPECIMEN A</span>
@@ -111,7 +85,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                             <span className={styles.decisionDialAccept}>ACCEPT</span>
                             <span>FLIPPED B</span>
                             <span className={styles.decisionDialAccept}>ACCEPT</span>
-                            <span style={{color: "#444", fontSize: "0.6rem"}}>NONE</span>
+                          <span style={{color: "#727272", fontSize: "0.6rem"}}>NONE</span>
                         </div>
                     </div>
                 </div>

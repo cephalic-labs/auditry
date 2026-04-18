@@ -25,6 +25,7 @@
 }
 
 .dialLogo {
+  font-family: var(--font-jura), sans-serif;
   font-size: 6rem;
   font-weight: 400;
   letter-spacing: 24px;
