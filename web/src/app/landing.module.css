@@ -25,6 +25,12 @@
   position: relative;
 }
 
+:global(.light) .drumPanel {
+  background: rgb(239 239 239 / 86%);
+  border-color: #a6a6a6;
+  box-shadow: 0 18px 36px rgb(20 20 20 / 14%), inset 0 0 0 1px rgb(255 255 255 / 62%);
+}
+
 .landingPanel {
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -39,6 +45,13 @@
   background: linear-gradient(120deg, rgb(255 255 255 / 4%) 0%, transparent 35%),
     repeating-linear-gradient(90deg, transparent 0 9px, rgb(255 255 255 / 1.4%) 9px 10px);
   opacity: 0.2;
+}
+
+:global(.light) .drumPanel::before {
+  background:
+    linear-gradient(120deg, rgb(255 255 255 / 42%) 0%, transparent 38%),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(80 80 80 / 7%) 9px 10px);
+  opacity: 0.42;
 }
 
 .dialHeader {
@@ -63,6 +76,14 @@
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   line-height: 1;
   position: relative;
+}
+
+:global(.light) .dialLogo {
+  background: linear-gradient(180deg, #3f3f3f 0%, #1a1a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
 }
 
 .dialLogoShine::before {
@@ -182,10 +203,19 @@
   flex-direction: column;
 }
 
+:global(.light) .tileOblique {
+  background: rgb(231 231 231 / 88%);
+  border-left-color: #9a9a9a;
+}
+
 .tileOblique:hover {
   background: #161616;
   clip-path: polygon(0% 0%, 100% 0%, 98% 100%, 2% 100%);
   transform: translateX(5px);
+}
+
+:global(.light) .tileOblique:hover {
+  background: #d8d8d8;
 }
 
 .personaTitle {
@@ -196,6 +226,10 @@
   text-transform: uppercase;
 }
 
+:global(.light) .personaTitle {
+  color: #1f1f1f;
+}
+
 .personaDesc {
   margin: 0;
   color: #9d9d9d;
@@ -203,6 +237,10 @@
   line-height: 1.6;
   min-height: 66px;
   flex: 1;
+}
+
+:global(.light) .personaDesc {
+  color: #4c4c4c;
 }
 
 .homeFooterActions {
@@ -584,9 +622,87 @@
   transition: color 180ms ease, border-color 180ms ease;
 }
 
+:global(.light) .linkFractal {
+  color: #454545;
+}
+
 .linkFractal:hover {
   color: #efefef;
   border-bottom-color: #efefef;
+}
+
+:global(.light) .linkFractal:hover {
+  color: #151515;
+  border-bottom-color: #151515;
+}
+
+:global(.light) .rotaryInputArea,
+:global(.light) .tickerTape,
+:global(.light) .drumRoll,
+:global(.light) .anomalyNote,
+:global(.light) .monoTile {
+  background: rgb(233 233 233 / 88%);
+  border-color: #ababab;
+}
+
+:global(.light) .tickerText,
+:global(.light) .gaugeValue,
+:global(.light) .anomalyNote,
+:global(.light) .decisionDialAccept {
+  color: #252525;
+}
+
+:global(.light) .gaugeFace {
+  border-color: #9e9e9e;
+  background: #dcdcdc;
+}
+
+:global(.light) .gaugeNeedle {
+  background: #303030;
+}
+
+:global(.light) .gaugeCenter {
+  background: #6a6a6a;
+  border-color: #555;
+}
+
+:global(.light) .gaugeLabel,
+:global(.light) .sysHint,
+:global(.light) .decisionDialReject,
+:global(.light) .rollRow {
+  color: #5c5c5c;
+}
+
+:global(.light) .rollRow {
+  border-bottom-color: #bdbdbd;
+}
+
+:global(.light) .rollFlip {
+  border-color: #8e8e8e;
+  background: #cfcfcf;
+  color: #2f2f2f;
+}
+
+:global(.light) .drumLever,
+:global(.light) .facetButton,
+:global(.light) .facetButtonInverse,
+:global(.light) .backFacet {
+  border-color: #8e8e8e;
+  color: #222;
+  background: #dddddd;
+}
+
+:global(.light) .facetButtonInverse,
+:global(.light) .backFacet {
+  background: transparent;
+}
+
+:global(.light) .drumLever:hover,
+:global(.light) .facetButton:hover,
+:global(.light) .facetButtonInverse:hover,
+:global(.light) .backFacet:hover {
+  background: #cbcbcb;
+  border-color: #6e6e6e;
 }
 
 #my-section {

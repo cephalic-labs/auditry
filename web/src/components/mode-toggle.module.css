@@ -75,16 +75,20 @@
 }
 
 :global(.light) .roundButton {
-    background: linear-gradient(145deg, #1d1d1d, #111111) !important;
-    border: 1.5px solid #6a6a6a !important;
+    background: linear-gradient(145deg, #f7f7f7, #d3d3d3) !important;
+    border: 1.5px solid #8e8e8e !important;
+    box-shadow:
+        0 6px 14px rgba(0,0,0,0.18),
+        inset 0 0 0 1px rgba(255,255,255,0.62) !important;
 }
 
 :global(.light) .icon {
-    color: #d6d6d6 !important;
+    color: #313131 !important;
 }
 
 :global(.light) .buttonTooltip {
-    background: #121212 !important;
-    color: #a8a8a8 !important;
-    border: 1px solid #4a4a4a !important;
+    background: #efefef !important;
+    color: #3d3d3d !important;
+    border: 1px solid #a6a6a6 !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.12) !important;
 }
