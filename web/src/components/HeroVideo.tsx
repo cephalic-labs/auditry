@@ -1,43 +1,64 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
+
+/* Lerp factor: higher = snappier, lower = smoother trail.
+   0.08–0.12 feels cinematic; 0.06 feels dreamy. */
+const LERP = 0.1;
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
 
-  const handleScroll = useCallback(() => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  /* Mutable refs for the animation loop — no re-renders needed */
+  const targetTime = useRef(0);
+  const currentTime = useRef(0);
+  const loopId = useRef<number | null>(null);
 
-    rafRef.current = requestAnimationFrame(() => {
+  /* ── Continuous rAF loop: lerps currentTime toward targetTime ── */
+  useEffect(() => {
+    const tick = () => {
       const video = videoRef.current;
-      const section = sectionRef.current;
-      if (!video || !section || !video.duration) return;
+      if (video && video.duration) {
+        const diff = targetTime.current - currentTime.current;
 
-      const rect = section.getBoundingClientRect();
-      const sectionHeight = section.offsetHeight - window.innerHeight;
+        /* Only seek when the delta is meaningful (>1 frame ≈ 33 ms) */
+        if (Math.abs(diff) > 0.033) {
+          currentTime.current += diff * LERP;
+          video.currentTime = currentTime.current;
+        }
+      }
+      loopId.current = requestAnimationFrame(tick);
+    };
 
-      if (sectionHeight <= 0) return;
-
-      const scrolled = -rect.top;
-      const fraction = Math.min(Math.max(scrolled / sectionHeight, 0), 1);
-
-      video.currentTime = video.duration * fraction;
-    });
+    loopId.current = requestAnimationFrame(tick);
+    return () => {
+      if (loopId.current) cancelAnimationFrame(loopId.current);
+    };
   }, []);
 
+  /* ── Scroll handler: only updates the target, never touches video ── */
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const onScroll = () => {
+      const section = sectionRef.current;
+      const video = videoRef.current;
+      if (!section || !video || !video.duration) return;
+
+      const rect = section.getBoundingClientRect();
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      const fraction = Math.min(Math.max(-rect.top / scrollable, 0), 1);
+      targetTime.current = video.duration * fraction;
     };
-  }, [handleScroll]);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <section ref={sectionRef} className="relative h-[200vh]">
+    <section ref={sectionRef} className="relative h-[300vh]">
       {/* Sticky viewport container */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* Video */}
