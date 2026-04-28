@@ -1,19 +1,12 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 /* ── Config ─────────────────────────────────────────────── */
 const LERP = 0.1;
 
-/* Scroll phases (fraction of total scroll through the hero section):
-   0.00 – 0.20  Title fades in, video begins
-   0.20 – 0.45  Title holds, tagline fades in
-   0.45 – 0.70  Both fade out, purpose statement fades in, overlay lightens
-   0.70 – 0.90  Purpose holds, overlay re-darkens
-   0.90 – 1.00  Everything fades out for transition to next section */
-
-/** Clamp and remap a value from [inMin, inMax] to [outMin, outMax] */
+/** Clamp and remap a value from [inMin, inMax] → [outMin, outMax] */
 function remap(
   value: number,
   inMin: number,
@@ -25,22 +18,29 @@ function remap(
   return outMin + t * (outMax - outMin);
 }
 
+/* ── Scroll phases ──────────────────────────────────────────
+   0.00 – 0.05  Title "Auditry" visible from start
+   0.05 – 0.18  Tagline fades in
+   0.22 – 0.38  Title + tagline fade out
+   0.42 – 0.72  Approved / Rejected split (green/red in video)
+   0.76 – 0.92  Purpose statement
+   0.92 – 1.00  Fade to dark
+   ─────────────────────────────────────────────────────────── */
+
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  /* Scroll fraction exposed to React for text/overlay rendering */
   const [scrollFraction, setScrollFraction] = useState(0);
 
-  /* Mutable refs for the video lerp loop */
   const targetTime = useRef(0);
   const currentTime = useRef(0);
   const loopId = useRef<number | null>(null);
   const fractionRef = useRef(0);
 
-  /* ── Continuous rAF loop: lerps video + pushes fraction to state ── */
+  /* ── rAF loop: lerps video time + throttled state push ── */
   useEffect(() => {
-    let lastFractionPush = 0;
+    let lastPush = 0;
 
     const tick = () => {
       const video = videoRef.current;
@@ -52,11 +52,10 @@ export default function HeroVideo() {
         }
       }
 
-      /* Throttle React state updates to ~30fps to avoid over-rendering */
       const now = performance.now();
-      if (now - lastFractionPush > 33) {
+      if (now - lastPush > 33) {
         setScrollFraction(fractionRef.current);
-        lastFractionPush = now;
+        lastPush = now;
       }
 
       loopId.current = requestAnimationFrame(tick);
@@ -88,51 +87,83 @@ export default function HeroVideo() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* ── Derived visual values from scroll fraction ── */
+  /* ── Derived visuals ── */
   const f = scrollFraction;
 
-  // Video zoom: 1.15 → 1.0
-  const videoScale = remap(f, 0, 1, 1.15, 1.0);
+  // Video zoom
+  const videoScale = remap(f, 0, 1, 1.12, 1.0);
 
-  // Overlay: dark → reveals → dark → full dark at exit
+  // Overlay arc
   const overlayOpacity =
-    f < 0.2
-      ? remap(f, 0, 0.2, 0.75, 0.6)
-      : f < 0.5
-        ? remap(f, 0.2, 0.5, 0.6, 0.35)
-        : f < 0.75
-          ? remap(f, 0.5, 0.75, 0.35, 0.6)
-          : remap(f, 0.75, 1, 0.6, 0.9);
+    f < 0.05
+      ? 0.7
+      : f < 0.42
+        ? remap(f, 0.05, 0.42, 0.7, 0.55)
+        : f < 0.72
+          ? remap(f, 0.42, 0.72, 0.55, 0.25) // lightest during split reveal
+          : remap(f, 0.72, 1, 0.25, 0.85);
 
-  // Title: appears 0–0.15, holds 0.15–0.35, exits 0.35–0.50
-  const titleOpacity =
-    f < 0.15 ? remap(f, 0, 0.15, 0, 1) : f < 0.35 ? 1 : remap(f, 0.35, 0.5, 1, 0);
-  const titleY = f < 0.15 ? remap(f, 0, 0.15, 30, 0) : f < 0.35 ? 0 : remap(f, 0.35, 0.5, 0, -40);
-  const titleSpacing = remap(f, 0, 0.4, 0.25, 0.12);
+  // ── Title "Auditry": visible immediately, fades out 0.25–0.40
+  const titleOpacity = f < 0.25 ? 1 : remap(f, 0.25, 0.40, 1, 0);
+  const titleY = f < 0.25 ? 0 : remap(f, 0.25, 0.40, 0, -50);
+  const titleSpacing = remap(f, 0, 0.35, 0.22, 0.12);
 
-  // Tagline: appears 0.18–0.30, holds 0.30–0.40, exits 0.40–0.55
+  // ── Tagline: appears 0.06–0.16, holds, fades 0.25–0.40
   const taglineOpacity =
-    f < 0.18 ? 0 : f < 0.3 ? remap(f, 0.18, 0.3, 0, 0.7) : f < 0.4 ? 0.7 : remap(f, 0.4, 0.55, 0.7, 0);
+    f < 0.06
+      ? 0
+      : f < 0.16
+        ? remap(f, 0.06, 0.16, 0, 0.7)
+        : f < 0.25
+          ? 0.7
+          : remap(f, 0.25, 0.40, 0.7, 0);
   const taglineY =
-    f < 0.18 ? 20 : f < 0.3 ? remap(f, 0.18, 0.3, 20, 0) : f < 0.4 ? 0 : remap(f, 0.4, 0.55, 0, -30);
+    f < 0.06 ? 24 : f < 0.16 ? remap(f, 0.06, 0.16, 24, 0) : f < 0.25 ? 0 : remap(f, 0.25, 0.40, 0, -30);
 
-  // Purpose: appears 0.50–0.65, holds 0.65–0.82, exits 0.82–0.95
+  // ── Approved / Rejected split: appears 0.42–0.55, holds 0.55–0.72, fades 0.72–0.82
+  const splitOpacity =
+    f < 0.42
+      ? 0
+      : f < 0.55
+        ? remap(f, 0.42, 0.55, 0, 1)
+        : f < 0.72
+          ? 1
+          : remap(f, 0.72, 0.82, 1, 0);
+  const approvedX =
+    f < 0.42 ? -60 : f < 0.55 ? remap(f, 0.42, 0.55, -60, 0) : 0;
+  const rejectedX =
+    f < 0.42 ? 60 : f < 0.55 ? remap(f, 0.42, 0.55, 60, 0) : 0;
+  const splitTaglineOpacity =
+    f < 0.50
+      ? 0
+      : f < 0.60
+        ? remap(f, 0.50, 0.60, 0, 0.8)
+        : f < 0.72
+          ? 0.8
+          : remap(f, 0.72, 0.82, 0.8, 0);
+
+  // ── Purpose: appears 0.78–0.88, holds, fades 0.92–1.0
   const purposeOpacity =
-    f < 0.5 ? 0 : f < 0.65 ? remap(f, 0.5, 0.65, 0, 1) : f < 0.82 ? 1 : remap(f, 0.82, 0.95, 1, 0);
+    f < 0.78
+      ? 0
+      : f < 0.88
+        ? remap(f, 0.78, 0.88, 0, 1)
+        : f < 0.92
+          ? 1
+          : remap(f, 0.92, 1.0, 1, 0);
   const purposeY =
-    f < 0.5 ? 30 : f < 0.65 ? remap(f, 0.5, 0.65, 30, 0) : f < 0.82 ? 0 : remap(f, 0.82, 0.95, 0, -20);
+    f < 0.78 ? 30 : f < 0.88 ? remap(f, 0.78, 0.88, 30, 0) : 0;
 
-  // Progress line: grows from 0% to 100% width
+  // Progress line
   const lineWidth = remap(f, 0, 0.95, 0, 100);
 
-  // Scroll indicator: fades out as you start scrolling
-  const scrollIndicatorOpacity = remap(f, 0, 0.08, 1, 0);
+  // Scroll indicator
+  const scrollIndicatorOpacity = remap(f, 0, 0.06, 1, 0);
 
   return (
     <section ref={sectionRef} className="relative h-[500vh]">
-      {/* Sticky viewport container */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Video with zoom */}
+        {/* Video */}
         <video
           ref={videoRef}
           src="/videos/hero.mp4"
@@ -140,10 +171,7 @@ export default function HeroVideo() {
           playsInline
           preload="auto"
           className="absolute inset-0 h-full w-full object-cover will-change-transform"
-          style={{
-            transform: `scale(${videoScale})`,
-            transition: "none",
-          }}
+          style={{ transform: `scale(${videoScale})` }}
         />
 
         {/* Dynamic overlay */}
@@ -152,9 +180,17 @@ export default function HeroVideo() {
           style={{ backgroundColor: `rgba(0, 0, 0, ${overlayOpacity})` }}
         />
 
-        {/* ── Text layers ── */}
+        {/* Vignette */}
+        <div
+          className="absolute inset-0 pointer-events-none z-[5]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%)",
+          }}
+        />
+
+        {/* ─── LAYER: Title + Tagline ─── */}
         <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
-          {/* Title */}
           <h1
             className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-extralight text-white select-none will-change-transform"
             style={{
@@ -166,7 +202,6 @@ export default function HeroVideo() {
             Auditry
           </h1>
 
-          {/* Tagline */}
           <p
             className="mt-4 sm:mt-6 text-lg sm:text-xl md:text-2xl font-light tracking-[0.08em] text-white select-none will-change-transform"
             style={{
@@ -176,21 +211,61 @@ export default function HeroVideo() {
           >
             Audit before it decides.
           </p>
+        </div>
 
-          {/* Purpose statement */}
+        {/* ─── LAYER: Approved / Rejected split ─── */}
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6 pointer-events-none"
+          style={{ opacity: splitOpacity }}
+        >
+          <div className="flex items-start justify-center w-full max-w-4xl gap-8 sm:gap-16 md:gap-32">
+            {/* Approved – left / green side */}
+            <div
+              className="flex flex-col items-center will-change-transform"
+              style={{ transform: `translateX(${approvedX}px)` }}
+            >
+              <span className="text-3xl sm:text-4xl md:text-5xl font-extralight tracking-[0.06em] text-emerald-400/90">
+                Approved
+              </span>
+            </div>
+
+            {/* Rejected – right / red side */}
+            <div
+              className="flex flex-col items-center will-change-transform"
+              style={{ transform: `translateX(${rejectedX}px)` }}
+            >
+              <span className="text-3xl sm:text-4xl md:text-5xl font-extralight tracking-[0.06em] text-red-400/90">
+                Rejected
+              </span>
+            </div>
+          </div>
+
+          {/* Same system. Different outcomes. */}
           <p
-            className="absolute text-center max-w-xl text-xl sm:text-2xl md:text-3xl font-extralight leading-relaxed text-white select-none will-change-transform"
-            style={{
-              opacity: purposeOpacity,
-              transform: `translateY(${purposeY}px)`,
-            }}
+            className="mt-8 sm:mt-12 text-base sm:text-lg md:text-xl font-light tracking-[0.15em] text-white/60 text-center will-change-[opacity]"
+            style={{ opacity: splitTaglineOpacity }}
           >
-            Detect bias in AI systems —{" "}
-            <span className="text-white/60">before they affect real people.</span>
+            Same system. Different outcomes.
           </p>
         </div>
 
-        {/* ── Progress line ── */}
+        {/* ─── LAYER: Purpose statement ─── */}
+        <div
+          className="absolute inset-0 flex items-center justify-center z-10 px-6 pointer-events-none"
+          style={{
+            opacity: purposeOpacity,
+            transform: `translateY(${purposeY}px)`,
+          }}
+        >
+          <p className="text-center max-w-xl text-xl sm:text-2xl md:text-3xl font-extralight leading-relaxed text-white select-none">
+            Detect bias in AI systems —{" "}
+            <span className="text-white/60">
+              before they affect real people.
+            </span>
+          </p>
+        </div>
+
+        {/* ─── Progress line ─── */}
         <div className="absolute bottom-0 left-0 right-0 flex justify-center z-20">
           <div
             className="h-px bg-gradient-to-r from-transparent via-white/40 to-transparent will-change-[width]"
@@ -198,7 +273,7 @@ export default function HeroVideo() {
           />
         </div>
 
-        {/* ── Scroll indicator (fades on scroll) ── */}
+        {/* ─── Scroll indicator ─── */}
         <div
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
           style={{ opacity: scrollIndicatorOpacity }}
@@ -212,15 +287,6 @@ export default function HeroVideo() {
             className="w-px h-8 bg-gradient-to-b from-white/40 to-transparent"
           />
         </div>
-
-        {/* ── Vignette overlay ── */}
-        <div
-          className="absolute inset-0 pointer-events-none z-[5]"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%)",
-          }}
-        />
       </div>
     </section>
   );
