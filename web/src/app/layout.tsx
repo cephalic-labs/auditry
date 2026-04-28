@@ -21,11 +21,9 @@ const jura = Jura({
 });
 
 export const metadata: Metadata = {
-  title: {
-    template: "Auditry — %s",
-    default: "Auditry", // Landing page
-  },
-  description: "Audit automated decisions for fairness in minutes — no code required.",
+  title: "Auditry | Audit before it decides",
+  description:
+    "Audit automated decisions for fairness in minutes — no code required.",
 };
 
 export default function RootLayout({
@@ -39,19 +37,17 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${jura.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-black text-white">
         <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem={false}
-            disableTransitionOnChange
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
         >
           <SplashScreen />
           <TooltipProvider>
-          <div className="flex-1 transition-[filter] duration-700 dark:invert-0 invert dark:hue-rotate-0 hue-rotate-180">
-            {children}
-          </div>
-        </TooltipProvider>
+            <div className="flex-1">{children}</div>
+          </TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

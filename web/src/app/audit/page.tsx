@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import ThreeCanvas from "@/components/ThreeCanvas";
-import styles from "@/app/landing.module.css";
-import React from 'react';
-import { ModeToggle } from "@/components/mode-toggle";
+import { motion, Variants } from "framer-motion";
+import Link from "next/link";
 
 const DOMAINS = [
   { id: "hiring", label: "Hiring", persona: "hr" },
@@ -21,6 +19,15 @@ const ATTRIBUTES = [
   { id: "disability", label: "Disability" },
   { id: "name", label: "Name Proxy" },
 ];
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: "easeOut", delay: i * 0.1 },
+  }),
+};
 
 function AuditContent() {
   const router = useRouter();
@@ -81,177 +88,228 @@ function AuditContent() {
   };
 
   const handleRunAudit = async () => {
-    // In a real implementation this would POST to /api/analyze and then navigate
-    // For now we persist to session and push to loading (Step 2)
     router.push("/audit/loading");
   };
 
   return (
-    <div style={{ position: "relative" }}>
-      <ThreeCanvas />
-      
-      <div className={styles.dialInterface}>
-        <div className={styles.drumPanel} style={{ 
-            position: 'relative',
-            margin: "0 auto",
-            padding: "3.5rem 4rem",
-            justifyContent: "flex-start",
-            maxHeight: "calc(100vh - 4rem)",
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column"
-        }}>
-          <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 50 }}>
-            <ModeToggle />
-          </div>
-          <div className={styles.dialHeader}>
-            <button 
-                onClick={() => router.push('/')}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#888",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "0.5rem",
-                  transition: "color 0.2s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.color = "#eee"}
-                onMouseLeave={(e) => e.currentTarget.style.color = "#888"}
-                title="Go back"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-            </button>
-            <h1 className={styles.dialLogo} style={{ fontSize: "2rem", margin: 0 }}>AUDITRY</h1>
-            <div className={styles.dialModel}>PATH A : INPUT</div>
-          </div>
+    <div
+      className="min-h-screen bg-[#070708] text-[color:var(--ink)] selection:bg-white/15 pt-24 pb-24 px-6 font-sans relative overflow-hidden"
+      style={
+        {
+          "--ink": "#f1f1ed",
+          "--dim": "rgba(241,241,237,0.58)",
+          "--panel": "rgba(14,15,17,0.92)",
+          "--panel-strong": "rgba(10,10,12,0.96)",
+          "--accent": "#e7e7e2",
+          "--accent-2": "#bfbfb8",
+          "--stroke": "rgba(255,255,255,0.14)",
+        } as CSSProperties
+      }
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-52 left-[15%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.16),rgba(7,7,8,0))]" />
+        <div className="absolute -bottom-40 right-[-120px] h-[480px] w-[520px] bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),rgba(7,7,8,0))]" />
+        <div className="absolute inset-0 opacity-[0.09] bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] bg-[size:64px_64px]" />
+        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle,rgba(255,255,255,0.25)_1px,transparent_1px)] bg-[size:32px_32px]" />
+        <div className="absolute inset-0 opacity-[0.08] bg-[repeating-linear-gradient(120deg,rgba(255,255,255,0.08)_0px,rgba(255,255,255,0.08)_1px,transparent_1px,transparent_10px)]" />
+        <div className="absolute left-1/2 top-20 h-[720px] w-[720px] -translate-x-1/2 rotate-[18deg] rounded-[48px] border border-white/10" />
+        <div className="absolute left-1/2 top-24 h-[660px] w-[660px] -translate-x-1/2 rotate-[18deg] rounded-[46px] border border-white/5" />
+        <div className="absolute left-1/2 top-10 h-[860px] w-[860px] -translate-x-1/2 rotate-[4deg] rounded-[56px] border border-white/8" />
+        <div className="absolute inset-0">
+          <div className="absolute left-0 top-1/2 h-px w-full bg-white/6" />
+          <div className="absolute top-0 left-1/2 h-full w-px bg-white/6" />
+        </div>
+        <div className="absolute left-0 right-0 top-0 h-px bg-white/10" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(to_top,rgba(7,7,8,0.9),rgba(7,7,8,0))]" />
+      </div>
 
-          <h2 style={{ color: "#eee", fontSize: "1.8rem", fontWeight: 300, marginBottom: "2.5rem", marginTop: 0 }}>
-            Describe your decision system
-          </h2>
+      <div className="relative max-w-6xl mx-auto">
+        <div aria-hidden="true" className="pointer-events-none absolute -inset-6 hidden lg:block">
+          <div className="absolute left-0 top-0 h-6 w-6 border-l border-t border-white/20" />
+          <div className="absolute right-0 top-0 h-6 w-6 border-r border-t border-white/20" />
+          <div className="absolute left-0 bottom-0 h-6 w-6 border-l border-b border-white/20" />
+          <div className="absolute right-0 bottom-0 h-6 w-6 border-r border-b border-white/20" />
+          <div className="absolute left-3 top-24 bottom-24 w-px bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.35),transparent)]" />
+          <div className="absolute right-3 top-24 bottom-24 w-px bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.2),transparent)]" />
+          <div className="absolute left-1/2 top-10 h-px w-[60%] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)]" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute left-[-22px] top-32 hidden lg:flex flex-col gap-6">
+          <span className="h-px w-6 bg-white/35" />
+          <span className="h-px w-4 bg-white/20" />
+          <span className="h-px w-8 bg-white/25" />
+          <span className="h-px w-5 bg-white/18" />
+          <span className="h-px w-7 bg-white/22" />
+          <span className="h-px w-4 bg-white/16" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute right-[-18px] top-40 hidden lg:flex flex-col gap-5">
+          <span className="h-px w-5 bg-white/20" />
+          <span className="h-px w-7 bg-white/24" />
+          <span className="h-px w-4 bg-white/18" />
+          <span className="h-px w-6 bg-white/22" />
+        </div>
+        {/* Header */}
+        <motion.div 
+          custom={0}
+          initial="hidden"
+          animate="visible"
+          variants={fadeUp}
+          className="flex items-center justify-between mb-12"
+        >
+          <Link 
+            href="/"
+            className="group inline-flex items-center gap-2 rounded-full border border-[color:var(--stroke)] px-4 py-2 text-[11px] uppercase tracking-[0.35em] text-[color:var(--dim)] hover:text-white transition-colors duration-300"
+          >
+            <svg className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back
+          </Link>
+          <div className="rounded-full border border-[color:var(--stroke)] px-4 py-2 text-[10px] tracking-[0.35em] uppercase text-[color:var(--dim)]">Path A: Input</div>
+        </motion.div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: "4rem", flex: 1 }}>
-            {/* Left Column */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem" }}>
-              {/* Domain Selector */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>Domain</label>
-                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-                  {DOMAINS.map(d => (
-                    <button
-                      key={d.id}
-                      onClick={() => setDomain(d.id)}
-                      style={{
-                        background: domain === d.id ? "linear-gradient(145deg, #3a3a3a, #222)" : "rgba(0,0,0,0.4)",
-                        border: `1px solid ${domain === d.id ? '#555' : '#2a2a2a'}`,
-                        borderRadius: "8px",
-                        padding: "0.8rem 1.5rem",
-                        color: domain === d.id ? "#fff" : "#777",
-                        cursor: "pointer",
-                        boxShadow: domain === d.id ? "0 4px 10px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1)" : "none",
-                        transition: "all 0.2s",
-                        fontFamily: "var(--font-jura), sans-serif",
-                        letterSpacing: "1px"
-                      }}
+        {/* Title */}
+        <motion.div
+           custom={1}
+           initial="hidden"
+           animate="visible"
+           variants={fadeUp}
+        >
+          <div className="relative">
+            <div aria-hidden="true" className="absolute -left-10 top-1/2 h-24 w-24 -translate-y-1/2 rounded-full bg-white/10 blur-3xl" />
+            <h1 className="text-4xl md:text-6xl font-light tracking-[0.01em] mb-6 font-[var(--font-jura)] text-white drop-shadow-[0_25px_50px_rgba(255,255,255,0.08)]">
+              Describe your decision system
+            </h1>
+          </div>
+          <div className="h-px w-full bg-[linear-gradient(90deg,rgba(255,255,255,0.45),rgba(255,255,255,0.08),transparent)] mb-14" />
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+          
+          {/* Left Column (Domain & Attributes) */}
+          <motion.div 
+            custom={2}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            className="lg:col-span-5 flex flex-col gap-8"
+          >
+            {/* Domain Selector */}
+            <div className="rounded-[22px] bg-[linear-gradient(135deg,rgba(255,255,255,0.28),rgba(255,255,255,0.02))] p-[1px]">
+              <div className="relative flex flex-col gap-4 rounded-[21px] border border-[color:var(--stroke)] bg-[color:var(--panel)] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] overflow-hidden backdrop-blur-xl">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.08),transparent_60%)]" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-8 h-24 w-24 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-5 top-5 h-1 w-14 bg-white/30" />
+                <div className="relative">
+                  <h3 className="text-xs uppercase tracking-[0.3em] text-[color:var(--dim)]">Domain</h3>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    {DOMAINS.map(d => {
+                      const isActive = domain === d.id;
+                      return (
+                        <button
+                          key={d.id}
+                          onClick={() => setDomain(d.id)}
+                          className={`
+                            px-5 py-2.5 rounded-full text-sm font-light tracking-[0.12em] transition-all duration-300 border
+                            ${isActive 
+                              ? 'bg-[color:var(--accent)] text-[#0a0a0b] border-transparent shadow-[0_16px_30px_rgba(255,255,255,0.18)] translate-y-[-1px]' 
+                              : 'bg-[#0e0f11] text-[color:var(--dim)] border-white/10 hover:bg-white/[0.06] hover:text-white'
+                            }
+                          `}
+                        >
+                          {d.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Protected Attributes */}
+            <div className="rounded-[22px] bg-[linear-gradient(135deg,rgba(255,255,255,0.28),rgba(255,255,255,0.02))] p-[1px]">
+              <div className="relative flex flex-col gap-4 rounded-[21px] border border-[color:var(--stroke)] bg-[color:var(--panel)] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] overflow-hidden backdrop-blur-xl">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.06),transparent_60%)]" />
+                <div aria-hidden="true" className="pointer-events-none absolute -left-10 bottom-6 h-28 w-28 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-5 top-5 h-1 w-12 bg-white/25" />
+                <div className="relative">
+                  <h3 className="text-xs uppercase tracking-[0.3em] text-[color:var(--dim)]">Attributes to test</h3>
+                  <div className="mt-4 flex flex-col gap-3">
+                    {ATTRIBUTES.map(attr => {
+                      const isActive = attributes.includes(attr.id);
+                      return (
+                        <button 
+                          key={attr.id}
+                          onClick={() => toggleAttribute(attr.id)}
+                          className={`
+                            relative flex items-center gap-4 p-4 rounded-xl transition-all duration-300 border text-left overflow-hidden
+                            ${isActive 
+                              ? 'bg-white/[0.08] border-white/40 text-white shadow-[0_10px_24px_rgba(0,0,0,0.45)]' 
+                              : 'bg-[#0e0f11] border-white/10 text-[color:var(--dim)] hover:bg-white/[0.05] hover:text-white'
+                            }
+                          `}
+                        >
+                          <span aria-hidden="true" className={`absolute left-0 top-0 h-full w-[2px] ${isActive ? "bg-white" : "bg-white/10"}`} />
+                          <div className={`
+                            w-5 h-5 rounded flex items-center justify-center border transition-colors
+                            ${isActive ? 'border-white bg-white' : 'border-white/20 bg-transparent'}
+                          `}>
+                            {isActive && (
+                              <svg className="w-3.5 h-3.5 text-[#0a0a0b]" viewBox="0 0 14 14" fill="none">
+                                <path d="M3 7.5L5.5 10L11 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                              </svg>
+                            )}
+                          </div>
+                          <span className="text-sm tracking-wide font-light">{attr.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Column (Description area) */}
+          <motion.div 
+            custom={3}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            className="lg:col-span-7 flex flex-col"
+          >
+            <div className="rounded-[28px] bg-[linear-gradient(150deg,rgba(255,255,255,0.3),rgba(255,255,255,0.02))] p-[1px]">
+              <div className="relative rounded-[27px] border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] p-7 md:p-9 shadow-[0_32px_70px_rgba(0,0,0,0.55)] overflow-hidden backdrop-blur-2xl">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),transparent_55%)]" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.06),transparent_50%)]" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-10 h-32 w-32 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-8 top-8 h-3 w-3 rounded-full bg-white/30" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-0 top-16 h-px w-full bg-white/8" />
+                <div aria-hidden="true" className="pointer-events-none absolute right-8 bottom-10 h-10 w-10 rounded-[8px] border border-white/15 rotate-12" />
+                <div className="relative">
+                  <h3 className="text-xs uppercase tracking-[0.3em] text-[color:var(--dim)] mb-6">System Description</h3>
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Example: Our system screens job applicants based on years of experience, education level, and past company performance ratings. It tends to favour candidates from top-tier universities and those with consistent career growth."
+                    className="w-full min-h-[320px] bg-[#0e0f11] border border-white/10 rounded-2xl p-6 text-white/90 font-light text-base md:text-lg leading-relaxed placeholder:text-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:border-white/40 transition-all resize-y"
+                  />
+
+                  <div className="mt-8 flex items-center justify-between gap-4">
+                    <div className="h-px flex-1 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)]" />
+                    <button 
+                      onClick={handleRunAudit}
+                      disabled={!description || attributes.length === 0}
+                      className="group relative inline-flex items-center justify-center px-10 py-4 text-sm font-medium tracking-[0.18em] uppercase text-[#0a0a0b] bg-[linear-gradient(120deg,#f2f2ed,#cfcfc7)] rounded-full transition-all duration-300 border border-white/10 ring-1 ring-white/20 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_20px_40px_rgba(255,255,255,0.18)] disabled:hover:shadow-none hover:translate-y-[-1px] active:translate-y-[1px]"
                     >
-                      {d.label}
+                      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.5),transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="relative">Run Audit</span>
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Protected Attributes */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>
-                  Select attributes to test for bias
-                </label>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "1rem" }}>
-                  {ATTRIBUTES.map(attr => (
-                    <label 
-                      key={attr.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                        padding: "1rem",
-                        background: attributes.includes(attr.id) ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.3)",
-                        border: `1px solid ${attributes.includes(attr.id) ? '#4a4a4a' : '#2a2a2a'}`,
-                        borderRadius: "8px",
-                        cursor: "pointer",
-                        color: attributes.includes(attr.id) ? "#ddd" : "#777",
-                        transition: "all 0.2s",
-                        boxShadow: attributes.includes(attr.id) ? "inset 0 1px 3px rgba(0,0,0,0.5)" : "none",
-                      }}
-                    >
-                      <div style={{
-                        width: "20px",
-                        height: "20px",
-                        borderRadius: "4px",
-                        border: `1px solid ${attributes.includes(attr.id) ? '#888' : '#444'}`,
-                        background: attributes.includes(attr.id) ? '#444' : 'transparent',
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0
-                      }}>
-                        {attributes.includes(attr.id) && (
-                          <div style={{ width: "10px", height: "10px", background: "#fff", borderRadius: "2px" }} />
-                        )}
-                      </div>
-                      <span style={{ fontSize: "0.95rem", letterSpacing: "1px" }}>{attr.label}</span>
-                      <input
-                        type="checkbox"
-                        checked={attributes.includes(attr.id)}
-                        onChange={() => toggleAttribute(attr.id)}
-                        style={{ display: "none" }}
-                      />
-                    </label>
-                  ))}
+                  </div>
                 </div>
               </div>
             </div>
+          </motion.div>
 
-            {/* Right Column */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem", height: "100%" }}>
-              <label style={{ color: "#888", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase" }}>System Description</label>
-              <textarea
-                className={styles.tickerTape}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Example: Our system screens job applicants based on years of experience, education level, and past company performance ratings. It tends to favour candidates from top-tier universities and those with consistent career growth."
-                style={{
-                  color: "#eee",
-                  fontFamily: "var(--font-jura), sans-serif",
-                  fontSize: "1rem",
-                  flex: 1, // Let it fill the height of the column
-                  resize: "vertical",
-                  width: "100%",
-                }}
-              />
-            </div>
-            
-          </div>
-
-          <div className={styles.instrumentFooter} style={{ justifyContent: "flex-end", marginTop: "3rem" }}>
-            <button 
-                className={styles.drumLever} 
-                onClick={handleRunAudit}
-                disabled={!description || attributes.length === 0}
-                style={{ 
-                  opacity: (!description || attributes.length === 0) ? 0.5 : 1,
-                  cursor: (!description || attributes.length === 0) ? "not-allowed" : "pointer",
-                  padding: "1.2rem 3rem", 
-                  fontSize: "1rem" 
-                }}
-            >
-                RUN AUDIT
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -260,8 +318,8 @@ function AuditContent() {
 
 export default function AuditPage() {
   return (
-    <React.Suspense fallback={<div style={{ minHeight: "100vh", backgroundColor: "#0a0a0a" }} />}>
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
       <AuditContent />
-    </React.Suspense>
+    </Suspense>
   );
 }
