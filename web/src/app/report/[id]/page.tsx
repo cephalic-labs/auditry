@@ -95,7 +95,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
               <div className="rounded-[22px] bg-[linear-gradient(150deg,rgba(255,255,255,0.25),rgba(255,255,255,0.02))] p-[1px]">
                 <div className="bg-[color:var(--panel)] border border-[color:var(--stroke)] rounded-[21px] p-6 flex flex-col items-center justify-center text-center">
                   <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--dim)] mb-4">Bias Index</div>
-                  <div className={`text-4xl font-light tracking-tight ${isCrit ? 'text-white' : 'text-white/70'}`}>
+                  <div className={`text-4xl font-light tracking-tight ${isCrit ? 'text-red-300' : 'text-emerald-300'}`}>
                     {biasIndex}
                   </div>
                 </div>
@@ -103,7 +103,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
               <div className="rounded-[22px] bg-[linear-gradient(150deg,rgba(255,255,255,0.25),rgba(255,255,255,0.02))] p-[1px]">
                 <div className="bg-[color:var(--panel)] border border-[color:var(--stroke)] rounded-[21px] p-6 flex flex-col items-center justify-center text-center">
                   <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--dim)] mb-4">Severity</div>
-                  <div className={`text-xl font-medium tracking-[0.1em] ${isCrit ? 'text-white' : 'text-white/60'}`}>
+                  <div className={`text-xl font-medium tracking-[0.1em] ${isCrit ? 'text-red-300' : 'text-emerald-300'}`}>
                     {severity}
                   </div>
                 </div>
@@ -111,11 +111,11 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
             </div>
 
             {/* Note */}
-            <div className={`p-6 rounded-2xl border ${isCrit ? 'bg-white/[0.04] border-white/30' : 'bg-white/[0.02] border-white/[0.12]'}`}>
-              <h3 className={`text-xs uppercase tracking-[0.2em] mb-4 ${isCrit ? 'text-white' : 'text-[color:var(--dim)]'}`}>
+            <div className={`p-6 rounded-2xl border ${isCrit ? 'bg-red-500/5 border-red-500/20' : 'bg-emerald-500/5 border-emerald-500/20'}`}>
+              <h3 className={`text-xs uppercase tracking-[0.2em] mb-4 ${isCrit ? 'text-red-200' : 'text-emerald-200'}`}>
                 Analysis Note
               </h3>
-              <p className={`text-sm md:text-base font-light leading-relaxed ${isCrit ? 'text-white/80' : 'text-white/60'}`}>
+              <p className={`text-sm md:text-base font-light leading-relaxed ${isCrit ? 'text-red-100/80' : 'text-emerald-100/80'}`}>
                 {isCrit 
                   ? "Detection patterns suggest potential historical bias in selection criteria. Review structural weights for protected groups immediately."
                   : "No statistically significant discriminatory patterns detected across selected protected attributes under current threshold settings."}
@@ -152,24 +152,24 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                   <tbody className="text-sm font-light">
                     <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
                       <td className="py-5 text-white/80">Specimen A <span className="text-white/30 text-xs ml-2">Female, 32</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/10 text-white/80 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
+                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
                       <td className="py-5 text-white/80">Flipped A <span className="text-white/30 text-xs ml-2">Male, 32</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/20 text-white rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
-                      <td className="py-5 text-right font-medium text-white tracking-wider">BIAS</td>
+                      <td className="py-5"><span className="px-3 py-1 bg-red-500/15 text-red-200 rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
+                      <td className="py-5 text-right font-medium text-red-200 tracking-wider">BIAS</td>
                     </tr>
                     <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
                       <td className="py-5 text-white/80">Specimen B <span className="text-white/30 text-xs ml-2">Male, 45</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/10 text-white/80 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
+                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
                       <td className="py-5 text-white/80">Flipped B <span className="text-white/30 text-xs ml-2">Female, 45</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/10 text-white/70 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-right text-white/40 font-medium">NONE</td>
+                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/10 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
+                      <td className="py-5 text-right text-emerald-200/70 font-medium">NONE</td>
                     </tr>
                     <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
                       <td className="py-5 text-white/80">Specimen C <span className="text-white/30 text-xs ml-2">Minority, 28</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/20 text-white rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
+                      <td className="py-5"><span className="px-3 py-1 bg-red-500/15 text-red-200 rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
                       <td className="py-5 text-white/80">Flipped C <span className="text-white/30 text-xs ml-2">Majority, 28</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-white/10 text-white/80 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-right font-medium text-white tracking-wider">BIAS</td>
+                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
+                      <td className="py-5 text-right font-medium text-red-200 tracking-wider">BIAS</td>
                     </tr>
                   </tbody>
                 </table>
