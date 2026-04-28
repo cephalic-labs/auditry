@@ -1,0 +1,73 @@
+"use client";
+
+import { motion } from "framer-motion";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 32 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: "easeOut", delay: i * 0.15 },
+  }),
+};
+
+export default function WhatIsAuditry() {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center px-6 py-24 sm:py-32">
+      {/* Subtle top border glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[40%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+      <div className="max-w-2xl mx-auto text-center space-y-10">
+        <motion.h2
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          custom={0}
+          className="text-3xl sm:text-4xl md:text-5xl font-extralight tracking-tight text-white leading-tight"
+        >
+          AI systems make decisions every day.
+        </motion.h2>
+
+        <motion.p
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          custom={1}
+          className="text-base sm:text-lg md:text-xl font-light leading-relaxed text-white/50"
+        >
+          From hiring pipelines to lending algorithms and clinical risk scores,
+          automated systems shape outcomes that affect real lives. The decisions
+          they make are fast, scalable — and often invisible.
+        </motion.p>
+
+        <motion.p
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          custom={2}
+          className="text-base sm:text-lg md:text-xl font-light leading-relaxed text-white/50"
+        >
+          Bias can emerge from historical patterns in training data, proxy
+          variables, or imbalanced representation — compounding inequities at
+          scale without anyone noticing.
+        </motion.p>
+
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          custom={3}
+          className="pt-4"
+        >
+          <p className="text-lg sm:text-xl md:text-2xl font-light tracking-wide text-white/90">
+            Auditry helps you detect bias before it affects real people.
+          </p>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
