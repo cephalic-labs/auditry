@@ -14,7 +14,7 @@ const fadeUp = {
 
 export default function EntrySection() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 py-24 sm:py-32">
+    <section className="relative flex items-center justify-center px-6 py-20 sm:py-32 mb-20">
       {/* Subtle top border glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[40%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
