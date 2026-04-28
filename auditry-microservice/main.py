@@ -6,3 +6,8 @@ app = FastAPI()
 
 app.include_router(process_router)
 app.include_router(detect_router)
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}

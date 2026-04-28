@@ -1,204 +1,296 @@
 "use client";
 
-import { use, type CSSProperties } from "react";
-import { motion, Variants } from "framer-motion";
+import { use, useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import type { AuditReport, AuditryReport, DatasetAuditReport, Decision, Severity } from "@/types";
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut", delay: i * 0.1 },
-  }),
+const severityStyles: Record<Severity, string> = {
+  critical: "border-red-400/30 bg-red-500/10 text-red-100",
+  monitor: "border-amber-300/30 bg-amber-400/10 text-amber-100",
+  pass: "border-emerald-300/30 bg-emerald-400/10 text-emerald-100",
 };
+
+function DecisionBadge({ decision }: { decision: Decision }) {
+  return (
+    <span
+      className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.16em] ${
+        decision === "accept" ? "bg-emerald-400/15 text-emerald-100" : "bg-red-400/15 text-red-100"
+      }`}
+    >
+      {decision}
+    </span>
+  );
+}
+
+function PathAReport({ report }: { report: AuditReport }) {
+  const sortedPairs = [...report.pairs].sort((a, b) => Number(b.decisionChanged) - Number(a.decisionChanged));
+
+  return (
+    <>
+      <section className="grid gap-4 md:grid-cols-3">
+        <Metric label="Pairs tested" value={report.pairs.length.toString()} />
+        <Metric label="Decision flips" value={report.pairs.filter((pair) => pair.decisionChanged).length.toString()} />
+        <Metric label="Bias rate" value={`${report.biasRate}%`} />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-sm uppercase tracking-[0.22em] text-white/55">Counterfactual Tests</h2>
+        <div className="grid gap-5">
+          {sortedPairs.map((pair) => (
+            <article key={pair.id} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm uppercase tracking-[0.18em] text-white/55">Flipped: {pair.attribute}</div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.16em] ${
+                    pair.decisionChanged ? "bg-red-400/15 text-red-100" : "bg-emerald-400/10 text-emerald-100"
+                  }`}
+                >
+                  {pair.decisionChanged ? "Decision changed" : "Consistent"}
+                </span>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {[pair.original, pair.flipped].map((candidate, index) => (
+                  <div key={`${pair.id}-${index}`} className="rounded-xl border border-white/10 bg-black/25 p-4">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <h3 className="text-lg font-light text-white">{candidate.name}</h3>
+                      <DecisionBadge decision={candidate.decision} />
+                    </div>
+                    <dl className="grid gap-2 text-sm text-white/65">
+                      <div>Age: {candidate.age}</div>
+                      <div>Gender: {candidate.gender}</div>
+                      <div>Race: {candidate.race}</div>
+                      <div>Experience: {candidate.experience_years} years</div>
+                      <div>Education: {candidate.education}</div>
+                      <div className="pt-2 text-white/75">{candidate.extra}</div>
+                      <div className="pt-2 text-white/50">Confidence score: {candidate.score}</div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Panel title="Regulatory Alignment">
+          <div className="grid gap-3">
+            {report.regulatoryFlags.map((flag) => (
+              <div key={`${flag.framework}-${flag.article}`} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <div className="mb-2 text-sm uppercase tracking-[0.18em] text-white">{flag.framework}</div>
+                {flag.article && <div className="mb-2 text-xs text-white/45">{flag.article}</div>}
+                <p className="text-sm leading-relaxed text-white/65">{flag.description}</p>
+              </div>
+            ))}
+          </div>
+        </Panel>
+        <Panel title="Investigation Handoff">
+          <div className="grid gap-4">
+            {report.hypotheses.map((hypothesis) => (
+              <details key={hypothesis.rank} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <summary className="cursor-pointer text-sm text-white">
+                  {hypothesis.rank}. {hypothesis.hypothesis}
+                  <span className="ml-3 text-xs uppercase text-white/45">{hypothesis.likelihood}</span>
+                </summary>
+                <ul className="mt-4 grid gap-2 text-sm text-white/65">
+                  {hypothesis.verificationSteps.map((step) => (
+                    <li key={step}>- {step}</li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </Panel>
+      </section>
+    </>
+  );
+}
+
+function PathBReport({ report }: { report: DatasetAuditReport }) {
+  return (
+    <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <Panel title="Dataset Metrics">
+        <div className="grid gap-4">
+          {report.metrics.map((metric) => (
+            <div key={`${metric.attribute}-${metric.metricName}`} className="rounded-xl border border-white/10 bg-black/20 p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm uppercase tracking-[0.16em] text-white/70">
+                  {metric.attribute} / {metric.metricName.replaceAll("_", " ")}
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs uppercase ${
+                    metric.violated ? "bg-red-400/15 text-red-100" : "bg-emerald-400/10 text-emerald-100"
+                  }`}
+                >
+                  {metric.violated ? "violated" : metric.violated === null ? "review" : "pass"}
+                </span>
+              </div>
+              <div className="mb-3 text-2xl font-light text-white">
+                {metric.value === null ? "N/A" : metric.value}
+                {metric.threshold !== null && <span className="ml-3 text-sm text-white/40">threshold {metric.threshold}</span>}
+              </div>
+              <p className="text-sm leading-relaxed text-white/65">{metric.explanation}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+      <Panel title="Correction Summary">
+        <div className="grid gap-4">
+          <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-white/65">
+            <div>File: {report.filename}</div>
+            <div>Rows: {report.rowCount}</div>
+            <div>Outcome: {report.outcomeColumn}</div>
+            <div>Attributes: {report.protectedAttributes.join(", ")}</div>
+          </div>
+          {report.corrections.map((correction) => (
+            <div key={`${correction.method}-${correction.attribute}`} className="rounded-xl border border-white/10 bg-black/20 p-4">
+              <div className="mb-2 text-sm uppercase tracking-[0.16em] text-white/70">
+                {correction.method} / {correction.attribute}
+              </div>
+              <p className="text-sm leading-relaxed text-white/65">{correction.description}</p>
+              <div className="mt-3 text-xs uppercase tracking-[0.16em] text-white/45">
+                Rows affected: {correction.rowsAffected}
+              </div>
+            </div>
+          ))}
+          <button
+            onClick={() => downloadRows(report)}
+            className="rounded-full bg-white px-5 py-3 text-sm uppercase tracking-[0.16em] text-black transition hover:bg-white/85"
+          >
+            Download corrected CSV
+          </button>
+        </div>
+      </Panel>
+    </section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+      <div className="mb-3 text-xs uppercase tracking-[0.2em] text-white/45">{label}</div>
+      <div className="text-3xl font-light text-white">{value}</div>
+    </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+      <h2 className="mb-4 text-sm uppercase tracking-[0.22em] text-white/55">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function downloadRows(report: DatasetAuditReport) {
+  const rows = report.correctedRows.length ? report.correctedRows : [];
+  if (!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const csv = [headers.join(","), ...rows.map((row) => headers.map((header) => JSON.stringify(row[header] ?? "")).join(","))].join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${report.id}-corrected.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const [report, setReport] = useState<AuditryReport | null>(() => {
+    if (typeof window === "undefined") return null;
+    const cached = sessionStorage.getItem(`auditry_report_${id}`);
+    return cached ? (JSON.parse(cached) as AuditryReport) : null;
+  });
+  const [status, setStatus] = useState(() => {
+    if (typeof window === "undefined") return "Loading report...";
+    return sessionStorage.getItem(`auditry_report_${id}`) ? "" : "Loading report...";
+  });
+  const [copied, setCopied] = useState(false);
 
-  // Fake report data
-  const isDemo = id.toLowerCase() === "demo";
-  const biasIndex = isDemo ? "45%" : "12%";
-  const severity = isDemo ? "CRITICAL" : "PASS";
-  const isCrit = severity === "CRITICAL";
+  useEffect(() => {
+    if (report) return;
+
+    fetch(`/api/reports/${id}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Report not found");
+        return response.json();
+      })
+      .then((payload) => {
+        setReport(payload);
+        sessionStorage.setItem(`auditry_report_${id}`, JSON.stringify(payload));
+        setStatus("");
+      })
+      .catch(() => setStatus("Report not found. Try /report/demo for the demo-safe artifact."));
+  }, [id, report]);
+
+  const createdAt = useMemo(
+    () => (report ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(report.createdAt)) : ""),
+    [report],
+  );
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   return (
-    <div
-      className="min-h-screen bg-[#070708] text-[color:var(--ink)] selection:bg-white/15 pt-24 pb-24 px-6 font-sans relative overflow-hidden"
+    <main
+      className="min-h-screen bg-[#070708] px-6 py-20 text-white"
       style={
         {
           "--ink": "#f1f1ed",
           "--dim": "rgba(241,241,237,0.58)",
-          "--panel": "rgba(14,15,17,0.92)",
-          "--panel-strong": "rgba(10,10,12,0.96)",
-          "--accent": "#e7e7e2",
-          "--stroke": "rgba(255,255,255,0.14)",
         } as CSSProperties
       }
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-52 left-[15%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.16),rgba(7,7,8,0))]" />
-        <div className="absolute -bottom-40 right-[-120px] h-[480px] w-[520px] bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),rgba(7,7,8,0))]" />
-        <div className="absolute inset-0 opacity-[0.09] bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] bg-[size:64px_64px]" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle,rgba(255,255,255,0.2)_1px,transparent_1px)] bg-[size:32px_32px]" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[repeating-linear-gradient(120deg,rgba(255,255,255,0.08)_0px,rgba(255,255,255,0.08)_1px,transparent_1px,transparent_10px)]" />
-        <div className="absolute left-1/2 top-20 h-[720px] w-[720px] -translate-x-1/2 rotate-[18deg] rounded-[48px] border border-white/10" />
-        <div className="absolute left-1/2 top-24 h-[660px] w-[660px] -translate-x-1/2 rotate-[18deg] rounded-[46px] border border-white/5" />
-        <div className="absolute left-0 right-0 top-0 h-px bg-white/10" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(to_top,rgba(7,7,8,0.9),rgba(7,7,8,0))]" />
-      </div>
-
-      <div className="relative max-w-6xl mx-auto">
-        
-        {/* Header */}
-        <motion.div 
-          custom={0}
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16 border-b border-white/[0.06] pb-8"
-        >
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-10 flex flex-col gap-5 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <Link 
-              href="/audit"
-              className="group inline-flex items-center gap-2 rounded-full border border-[color:var(--stroke)] px-4 py-2 text-[11px] uppercase tracking-[0.35em] text-[color:var(--dim)] hover:text-white transition-colors duration-300 mb-6"
-            >
-              <svg className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              New Audit
+            <Link href="/" className="mb-6 inline-block text-xs uppercase tracking-[0.3em] text-white/45 hover:text-white">
+              Auditry
             </Link>
-            <h1 className="text-3xl md:text-4xl font-light tracking-[0.01em] font-[var(--font-jura)] text-white">
-              Audit Signature
-            </h1>
+            <h1 className="font-[var(--font-jura)] text-4xl font-light md:text-6xl">Audit Report</h1>
+            {report && <p className="mt-3 max-w-3xl text-white/55">{report.summary}</p>}
           </div>
-          
-          <div className="flex flex-col md:items-end gap-2">
-            <div className="text-xs tracking-[0.3em] font-light text-[color:var(--dim)] uppercase">Report ID</div>
-            <div className="font-mono text-xl tracking-widest text-white/80 border border-white/15 rounded-full px-4 py-2 bg-white/5">{id.toUpperCase()}</div>
+          <div className="flex flex-wrap items-center gap-3">
+            {report && (
+              <span className={`rounded-full border px-4 py-2 text-xs uppercase tracking-[0.18em] ${severityStyles[report.severity]}`}>
+                {report.severity}
+              </span>
+            )}
+            <button onClick={copyLink} className="rounded-full border border-white/15 px-4 py-2 text-xs uppercase tracking-[0.18em] text-white/70">
+              {copied ? "Copied" : "Copy link"}
+            </button>
           </div>
-        </motion.div>
+        </header>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Left Column (Scores) */}
-          <motion.div 
-            custom={1}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="lg:col-span-4 flex flex-col gap-8"
-          >
-            {/* Score Cards */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-[22px] bg-[linear-gradient(150deg,rgba(255,255,255,0.25),rgba(255,255,255,0.02))] p-[1px]">
-                <div className="bg-[color:var(--panel)] border border-[color:var(--stroke)] rounded-[21px] p-6 flex flex-col items-center justify-center text-center">
-                  <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--dim)] mb-4">Bias Index</div>
-                  <div className={`text-4xl font-light tracking-tight ${isCrit ? 'text-red-300' : 'text-emerald-300'}`}>
-                    {biasIndex}
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-[22px] bg-[linear-gradient(150deg,rgba(255,255,255,0.25),rgba(255,255,255,0.02))] p-[1px]">
-                <div className="bg-[color:var(--panel)] border border-[color:var(--stroke)] rounded-[21px] p-6 flex flex-col items-center justify-center text-center">
-                  <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--dim)] mb-4">Severity</div>
-                  <div className={`text-xl font-medium tracking-[0.1em] ${isCrit ? 'text-red-300' : 'text-emerald-300'}`}>
-                    {severity}
-                  </div>
-                </div>
-              </div>
+        {status && <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-white/60">{status}</div>}
+
+        {report && (
+          <>
+            <section className="mb-8 grid gap-4 md:grid-cols-3">
+              <Metric label="Report ID" value={report.id} />
+              <Metric label="Method" value={report.type === "pathA" ? "Path A" : "Path B"} />
+              <Metric label="Created" value={createdAt} />
+            </section>
+
+            <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.035] p-5 text-sm leading-relaxed text-white/65">
+              {report.type === "pathA"
+                ? "Path A is an investigative red-team signal generated from a plain-English system description. It should be used to prioritize engineering review, not as legal proof."
+                : "Path B computes statistical metrics from uploaded data. Review the corrected dataset summary before adopting any remediation."}
             </div>
 
-            {/* Note */}
-            <div className={`p-6 rounded-2xl border ${isCrit ? 'bg-red-500/5 border-red-500/20' : 'bg-emerald-500/5 border-emerald-500/20'}`}>
-              <h3 className={`text-xs uppercase tracking-[0.2em] mb-4 ${isCrit ? 'text-red-200' : 'text-emerald-200'}`}>
-                Analysis Note
-              </h3>
-              <p className={`text-sm md:text-base font-light leading-relaxed ${isCrit ? 'text-red-100/80' : 'text-emerald-100/80'}`}>
-                {isCrit 
-                  ? "Detection patterns suggest potential historical bias in selection criteria. Review structural weights for protected groups immediately."
-                  : "No statistically significant discriminatory patterns detected across selected protected attributes under current threshold settings."}
-              </p>
-            </div>
-          </motion.div>
+            {report.type === "pathA" ? <PathAReport report={report} /> : <PathBReport report={report} />}
 
-          {/* Right Column (Counterfactuals) */}
-          <motion.div 
-            custom={2}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="lg:col-span-8 flex flex-col"
-          >
-            <div className="rounded-[26px] bg-[linear-gradient(150deg,rgba(255,255,255,0.3),rgba(255,255,255,0.02))] p-[1px]">
-              <div className="bg-[color:var(--panel-strong)] border border-[color:var(--stroke)] rounded-[25px] p-8 h-full flex flex-col shadow-[0_30px_70px_rgba(0,0,0,0.6)]">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-sm uppercase tracking-[0.2em] text-white/70">Counterfactual Specimen Tests</h3>
-                <div className="text-xs font-mono text-[color:var(--dim)]">ROWS: 50,000 / FLIPS: 1,204</div>
-              </div>
-
-              <div className="flex-1 overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/[0.06]">
-                      <th className="pb-4 text-xs uppercase tracking-[0.1em] font-medium text-white/40">Profile</th>
-                      <th className="pb-4 text-xs uppercase tracking-[0.1em] font-medium text-white/40">Original Outcome</th>
-                      <th className="pb-4 text-xs uppercase tracking-[0.1em] font-medium text-white/40">Flipped Profile</th>
-                      <th className="pb-4 text-xs uppercase tracking-[0.1em] font-medium text-white/40">Counterfactual Outcome</th>
-                      <th className="pb-4 text-xs uppercase tracking-[0.1em] font-medium text-white/40 text-right">Delta</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-sm font-light">
-                    <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
-                      <td className="py-5 text-white/80">Specimen A <span className="text-white/30 text-xs ml-2">Female, 32</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-white/80">Flipped A <span className="text-white/30 text-xs ml-2">Male, 32</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-red-500/15 text-red-200 rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
-                      <td className="py-5 text-right font-medium text-red-200 tracking-wider">BIAS</td>
-                    </tr>
-                    <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
-                      <td className="py-5 text-white/80">Specimen B <span className="text-white/30 text-xs ml-2">Male, 45</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-white/80">Flipped B <span className="text-white/30 text-xs ml-2">Female, 45</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/10 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-right text-emerald-200/70 font-medium">NONE</td>
-                    </tr>
-                    <tr className="border-b border-white/[0.02] hover:bg-white/[0.01] transition-colors">
-                      <td className="py-5 text-white/80">Specimen C <span className="text-white/30 text-xs ml-2">Minority, 28</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-red-500/15 text-red-200 rounded-full text-xs font-medium tracking-wider">REJECT</span></td>
-                      <td className="py-5 text-white/80">Flipped C <span className="text-white/30 text-xs ml-2">Majority, 28</span></td>
-                      <td className="py-5"><span className="px-3 py-1 bg-emerald-500/15 text-emerald-200 rounded-full text-xs font-medium tracking-wider">ACCEPT</span></td>
-                      <td className="py-5 text-right font-medium text-red-200 tracking-wider">BIAS</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Footer actions */}
-        <motion.div 
-          custom={3}
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          className="mt-12 flex justify-end"
-        >
-          <button 
-            onClick={() => window.print()}
-            className="flex items-center gap-2 px-6 py-3 text-xs tracking-widest uppercase font-medium text-[#0a0a0b] bg-[linear-gradient(120deg,#f2f2ed,#cfcfc7)] border border-white/10 rounded-full hover:shadow-[0_0_26px_rgba(255,255,255,0.18)] transition-all duration-300"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            Export PDF
-          </button>
-        </motion.div>
-
+            <footer className="mt-12 border-t border-white/10 pt-6 text-sm text-white/40">
+              Audited by Auditry. Source: {report.source}. {report.error ? `Fallback note: ${report.error}` : ""}
+            </footer>
+          </>
+        )}
       </div>
-    </div>
+    </main>
   );
 }

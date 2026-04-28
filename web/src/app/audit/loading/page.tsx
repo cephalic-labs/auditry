@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import type { AuditReport } from "@/types";
 
 const MESSAGES = [
   "Generating realistic candidate profiles...",
@@ -15,6 +16,7 @@ const MESSAGES = [
 export default function LoadingPage() {
   const router = useRouter();
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Cycle through messages using optimistic UI
@@ -28,11 +30,35 @@ export default function LoadingPage() {
       });
     }, 1800); // Wait 1.8s per message to simulate the 8s LLM pipeline
 
-    // Approximate total time 8-9 seconds, then route to the next step
-    const timeout = setTimeout(() => {
-       // Temporary redirect. During actual API integration, this will redirect to /report/[id]
-       router.push("/report/demo");
-    }, (MESSAGES.length * 1800) + 1000);
+    const runAudit = async () => {
+      const saved = sessionStorage.getItem("auditry_audit_state");
+      const payload = saved
+        ? JSON.parse(saved)
+        : { domain: "hiring", description: "Demo hiring screen", attributes: ["gender", "race"] };
+
+      try {
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            domain: payload.domain,
+            modelDescription: payload.description,
+            protectedAttributes: payload.attributes,
+            numPairs: 4,
+          }),
+        });
+
+        if (!response.ok) throw new Error("Audit route failed");
+        const report = (await response.json()) as AuditReport;
+        sessionStorage.setItem(`auditry_report_${report.id}`, JSON.stringify(report));
+        router.push(`/report/${report.id}`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Audit failed");
+        router.push("/report/demo");
+      }
+    };
+
+    const timeout = setTimeout(runAudit, 1200);
 
     return () => {
       clearInterval(interval);
@@ -100,6 +126,11 @@ export default function LoadingPage() {
             </motion.p>
           </AnimatePresence>
         </div>
+        {error && (
+          <p className="mt-8 text-xs uppercase tracking-[0.18em] text-red-200/80">
+            {error}. Opening demo-safe report.
+          </p>
+        )}
       </div>
     </div>
   );
