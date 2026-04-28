@@ -121,7 +121,13 @@ const fadeUp: Variants = {
 
 export default function PersonaCards() {
   return (
-    <section className="relative flex flex-col items-center justify-center px-6 py-20 sm:py-32">
+    <section className="relative flex flex-col items-center justify-center px-6 py-20 sm:py-32 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-28 right-[10%] h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_70%)]" />
+        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle,rgba(255,255,255,0.18)_1px,transparent_1px)] bg-[size:34px_34px]" />
+        <div className="absolute left-1/2 top-6 h-px w-[55%] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)]" />
+      </div>
+
       {/* Top divider */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[40%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
@@ -131,7 +137,7 @@ export default function PersonaCards() {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
-        className="text-3xl sm:text-4xl md:text-5xl font-extralight tracking-tight text-white mb-16 sm:mb-20 text-center"
+        className="text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.01em] text-white mb-16 sm:mb-20 text-center font-[var(--font-jura)]"
       >
         Choose your domain
       </motion.h2>
@@ -148,29 +154,34 @@ export default function PersonaCards() {
           <motion.div
             key={p.id}
             variants={cardVariants}
-            className="group relative flex flex-col rounded-2xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm p-8 sm:p-10 transition-colors duration-300 hover:border-white/[0.12] hover:bg-white/[0.04]"
+            className="rounded-[22px] bg-[linear-gradient(140deg,rgba(255,255,255,0.24),rgba(255,255,255,0.02))] p-[1px]"
           >
-            {/* Icon */}
-            <p.Icon className="w-8 h-8 text-white/40 mb-6 transition-colors duration-300 group-hover:text-white/70" />
+            <div className="group relative flex flex-col rounded-[21px] border border-white/10 bg-white/[0.02] backdrop-blur-sm p-8 sm:p-10 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.05]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.08),transparent_60%)]" />
+              <div aria-hidden="true" className="pointer-events-none absolute left-6 top-6 h-1 w-10 bg-white/25" />
 
-            {/* Title */}
-            <h3 className="text-lg sm:text-xl font-normal tracking-wide text-white mb-3">
-              {p.title}
-            </h3>
+              {/* Icon */}
+              <p.Icon className="relative w-8 h-8 text-white/40 mb-6 transition-colors duration-300 group-hover:text-white/70" />
 
-            {/* Description */}
-            <p className="text-sm sm:text-base font-light leading-relaxed text-white/45 mb-8 flex-1">
-              {p.desc}
-            </p>
+              {/* Title */}
+              <h3 className="relative text-lg sm:text-xl font-normal tracking-wide text-white mb-3">
+                {p.title}
+              </h3>
 
-            {/* Button */}
-            <Link
-              href={p.route}
-              id={`cta-${p.id}-audit`}
-              className="inline-flex items-center justify-center w-full px-6 py-3.5 text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-black bg-white rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.12)] hover:scale-[1.03] active:scale-[0.98]"
-            >
-              {p.button}
-            </Link>
+              {/* Description */}
+              <p className="relative text-sm sm:text-base font-light leading-relaxed text-white/50 mb-8 flex-1">
+                {p.desc}
+              </p>
+
+              {/* Button */}
+              <Link
+                href={p.route}
+                id={`cta-${p.id}-audit`}
+                className="relative inline-flex items-center justify-center w-full px-6 py-3.5 text-xs sm:text-sm font-medium tracking-[0.12em] uppercase text-[#0a0a0b] bg-[linear-gradient(120deg,#f2f2ed,#cfcfc7)] rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.16)] hover:translate-y-[-1px] active:translate-y-[1px]"
+              >
+                {p.button}
+              </Link>
+            </div>
           </motion.div>
         ))}
       </motion.div>
@@ -186,7 +197,7 @@ export default function PersonaCards() {
         <Link
           href="/dataset"
           id="cta-upload-dataset"
-          className="text-sm sm:text-base font-light tracking-[0.04em] text-white/35 transition-colors duration-300 hover:text-white/70"
+          className="text-sm sm:text-base font-light tracking-[0.04em] text-white/45 transition-colors duration-300 hover:text-white/80"
         >
           Or upload a dataset directly →
         </Link>

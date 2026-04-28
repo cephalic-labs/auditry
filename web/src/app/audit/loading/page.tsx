@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -41,14 +41,32 @@ export default function LoadingPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-6 text-white overflow-hidden">
-      <div className="max-w-2xl w-full flex flex-col items-center">
+    <div
+      className="min-h-screen bg-[#070708] flex items-center justify-center p-6 text-[color:var(--ink)] overflow-hidden relative"
+      style={
+        {
+          "--ink": "#f1f1ed",
+          "--dim": "rgba(241,241,237,0.58)",
+          "--stroke": "rgba(255,255,255,0.14)",
+        } as CSSProperties
+      }
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-52 left-[20%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.14),rgba(7,7,8,0))]" />
+        <div className="absolute -bottom-40 right-[-120px] h-[480px] w-[520px] bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),rgba(7,7,8,0))]" />
+        <div className="absolute inset-0 opacity-[0.09] bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] bg-[size:64px_64px]" />
+        <div className="absolute inset-0 opacity-[0.08] bg-[repeating-linear-gradient(120deg,rgba(255,255,255,0.08)_0px,rgba(255,255,255,0.08)_1px,transparent_1px,transparent_10px)]" />
+        <div className="absolute left-1/2 top-24 h-[620px] w-[620px] -translate-x-1/2 rotate-[10deg] rounded-[48px] border border-white/10" />
+        <div className="absolute left-1/2 top-28 h-[560px] w-[560px] -translate-x-1/2 rotate-[10deg] rounded-[46px] border border-white/5" />
+      </div>
+
+      <div className="relative max-w-2xl w-full flex flex-col items-center">
         {/* Sleek scanner animation */}
         <div className="relative w-24 h-24 mb-16 flex items-center justify-center">
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-            className="absolute inset-0 rounded-full border border-white/10 border-t-white/80"
+            className="absolute inset-0 rounded-full border border-white/15 border-t-white/80"
           />
           <motion.div
             animate={{ rotate: -360 }}
@@ -58,10 +76,10 @@ export default function LoadingPage() {
           <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse shadow-[0_0_15px_rgba(255,255,255,0.8)]" />
         </div>
 
-        <h1 className="text-3xl font-extralight tracking-tight mb-12">Processing Audit</h1>
+        <h1 className="text-3xl font-light tracking-[0.02em] mb-12 font-[var(--font-jura)] text-white">Processing Audit</h1>
 
         {/* Progress bar line */}
-        <div className="w-full max-w-sm h-px bg-white/10 relative overflow-hidden mb-8">
+        <div className="w-full max-w-sm h-px bg-white/15 relative overflow-hidden mb-8">
           <motion.div 
             className="absolute top-0 left-0 h-full bg-white transition-all duration-[1800ms] ease-out"
             style={{ width: `${((currentMessageIndex + 1) / MESSAGES.length) * 100}%` }}
@@ -76,7 +94,7 @@ export default function LoadingPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
               transition={{ duration: 0.3 }}
-              className="text-sm uppercase tracking-[0.2em] font-light text-white/50 absolute w-full top-0 left-0"
+              className="text-sm uppercase tracking-[0.2em] font-light text-[color:var(--dim)] absolute w-full top-0 left-0"
             >
               {MESSAGES[currentMessageIndex]}
             </motion.p>
